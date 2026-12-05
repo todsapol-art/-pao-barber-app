@@ -32,42 +32,30 @@ from.onchange=to.onchange=rangeView;document.querySelectorAll('[data-days]').for
 let installPrompt=null;
 const installButton=document.getElementById('installApp');
 const installStatus=document.getElementById('installStatus');
-const supportsWebInstall=typeof navigator.install==='function';
 const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
 function setInstallReady(){installButton.hidden=false;installButton.disabled=false;installButton.textContent='＋ ติดตั้งแอป'}
 function setInstalled(){installButton.hidden=false;installButton.disabled=true;installButton.textContent='ติดตั้งแล้ว';installStatus.textContent='ติดตั้ง PAO BARBER แล้ว'}
-if(isStandalone()){setInstalled()}
-else if(supportsWebInstall){setInstallReady()}
+if(isStandalone())setInstalled();
 window.addEventListener('beforeinstallprompt',event=>{
  event.preventDefault();
  installPrompt=event;
- if(!supportsWebInstall)setInstallReady();
+ setInstallReady();
 });
 window.addEventListener('appinstalled',()=>{installPrompt=null;setInstalled()});
 installButton.addEventListener('click',async()=>{
  if(isStandalone()){setInstalled();return}
- if(installButton.disabled)return;
+ if(!installPrompt){installStatus.textContent='ยังไม่มีคำขอติดตั้งจาก Chrome';return}
+ const promptEvent=installPrompt;
+ installPrompt=null;
  installButton.disabled=true;
  try{
-  if(supportsWebInstall){
-   await navigator.install();
-   installStatus.textContent='ส่งคำขอติดตั้งให้ Chrome แล้ว';
-  }else if(installPrompt){
-   const promptEvent=installPrompt;
-   installPrompt=null;
-   const choice=await promptEvent.prompt();
-   if(choice.outcome==='accepted')installStatus.textContent='กำลังติดตั้ง PAO BARBER…';
-   else installStatus.textContent='ยกเลิกการติดตั้งแล้ว';
-  }else{
-   installStatus.textContent='Chrome ยังไม่อนุญาตให้เปิดหน้าต่างติดตั้งในขณะนี้';
-  }
+  const choice=await promptEvent.prompt();
+  installStatus.textContent=choice.outcome==='accepted'?'กำลังติดตั้ง PAO BARBER…':'ยกเลิกการติดตั้งแล้ว';
  }catch(error){
-  installStatus.textContent=error&&error.name==='AbortError'?'ยกเลิกการติดตั้งแล้ว':'Chrome ยังไม่สามารถเริ่มการติดตั้งได้';
+  installStatus.textContent='Chrome ไม่สามารถเริ่มการติดตั้งได้';
  }finally{
-  if(!isStandalone()){
-   if(supportsWebInstall||installPrompt)installButton.disabled=false;
-   else installButton.hidden=true;
-  }
+  installButton.hidden=true;
+  installButton.disabled=false;
  }
 });
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
