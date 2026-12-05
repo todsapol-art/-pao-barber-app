@@ -28,3 +28,37 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify published PWA files
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          node --input-type=module <<'NODE'
+          const base = process.env.SITE_URL.replace(/\/$/, '') + '/';
+          async function get(path) {
+            const response = await fetch(new URL(path, base), { cache: 'no-store' });
+            if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+            return response;
+          }
+          const html = await (await get('./')).text();
+          if (!html.includes('rel="manifest"')) throw new Error('Manifest link missing from index.html');
+          const manifestResponse = await get('manifest.webmanifest');
+          const manifest = await manifestResponse.json();
+          if (!manifest.name || !manifest.start_url || !manifest.scope || manifest.display !== 'standalone') {
+            throw new Error('Manifest is missing required PWA fields or display is not standalone');
+          }
+          for (const size of [192, 512]) {
+            const icon = manifest.icons?.find(item => item.sizes === `${size}x${size}` && item.type === 'image/png');
+            if (!icon) throw new Error(`Manifest missing ${size}x${size} PNG icon`);
+            const response = await get(icon.src);
+            const bytes = Buffer.from(await response.arrayBuffer());
+            const signature = bytes.subarray(0, 8).toString('hex');
+            const width = bytes.readUInt32BE(16);
+            const height = bytes.readUInt32BE(20);
+            if (signature !== '89504e470d0a1a0a' || width !== size || height !== size) {
+              throw new Error(`Invalid PNG icon ${icon.src}: ${width}x${height}`);
+            }
+          }
+          const sw = await (await get('sw.js')).text();
+          if (!sw.includes('self.addEventListener')) throw new Error('Service Worker file is missing expected event handlers');
+          console.log('PWA deployment checks passed: manifest, standalone mode, 192/512 PNG icons, service worker.');
+          NODE
