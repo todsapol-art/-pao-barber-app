@@ -1,0 +1,19 @@
+{
+  "name": "PAO BARBER – นับลูกค้า",
+  "short_name": "PAO BARBER",
+  "description": "แอปนับลูกค้าและสรุปยอดร้านตัดผม",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1020",
+  "theme_color": "#111827",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
