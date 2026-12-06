@@ -27,15 +27,21 @@ public class MainActivity extends Activity {
     private static final int OPEN_BACKUP = 4102;
     private static final String APP_URL = "https://todsapol-art.github.io/-pao-barber-app/";
     private static final String TRUSTED_HOST = "todsapol-art.github.io";
+    private static final String TRUSTED_PATH = "/-pao-barber-app/";
 
     private boolean isTrustedUrl(Uri uri) {
-        return uri != null
-                && "https".equalsIgnoreCase(uri.getScheme())
-                && TRUSTED_HOST.equalsIgnoreCase(uri.getHost())
-                && (uri.getPort() == -1 || uri.getPort() == 443)
-                && uri.getUserInfo() == null
-                && uri.getPath() != null
-                && uri.getPath().startsWith("/-pao-barber-app/");
+        if (uri == null || !"https".equalsIgnoreCase(uri.getScheme())
+                || !TRUSTED_HOST.equalsIgnoreCase(uri.getHost())
+                || (uri.getPort() != -1 && uri.getPort() != 443)
+                || uri.getUserInfo() != null) return false;
+        String path = uri.getPath();
+        return TRUSTED_PATH.equals(path) || (TRUSTED_PATH + "index.html").equals(path);
+    }
+
+    private boolean isTrustedPageLoaded() {
+        if (web == null || web.getUrl() == null || web.getProgress() < 100) return false;
+        try { return isTrustedUrl(Uri.parse(web.getUrl())); }
+        catch (Exception e) { return false; }
     }
 
     private boolean blockNavigation(Uri uri) {
@@ -45,12 +51,14 @@ public class MainActivity extends Activity {
     private final class BackupBridge {
         @JavascriptInterface
         public void saveBackup(String json) {
+            if (!isTrustedPageLoaded()) return;
             if (json == null || json.length() > 5_000_000) {
                 notifyPage("window.nativeBackupError && window.nativeBackupError('ไฟล์สำรองใหญ่เกินกำหนด');");
                 return;
             }
             pendingBackupJson = json;
             runOnUiThread(() -> {
+                if (!isTrustedPageLoaded()) { pendingBackupJson = null; return; }
                 Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("application/json");
@@ -61,7 +69,9 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void restoreBackup() {
+            if (!isTrustedPageLoaded()) return;
             runOnUiThread(() -> {
+                if (!isTrustedPageLoaded()) return;
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("application/json");
@@ -73,7 +83,7 @@ public class MainActivity extends Activity {
 
     private void notifyPage(String javascript) {
         runOnUiThread(() -> {
-            if (web != null) web.evaluateJavascript(javascript, null);
+            if (web != null && isTrustedPageLoaded()) web.evaluateJavascript(javascript, null);
         });
     }
 
