@@ -22,7 +22,7 @@ public class MainActivity extends Activity {
     private String pendingBackupJson;
     private static final int CREATE_BACKUP = 4101;
     private static final int OPEN_BACKUP = 4102;
-    private static final String APP_URL = "file:///android_asset/index.html";
+    private static final String APP_URL = "https://appassets.androidplatform.net/assets/index.html";
 
     private boolean isTrustedPageLoaded() {
         return web != null && APP_URL.equals(web.getUrl()) && web.getProgress() >= 100;
@@ -93,7 +93,16 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(web);
-        web.loadUrl(APP_URL);
+        try (InputStream in = getAssets().open("index.html");
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int n;
+            while ((n = in.read(buffer)) != -1) out.write(buffer, 0, n);
+            String html = out.toString("UTF-8");
+            web.loadDataWithBaseURL(APP_URL, html, "text/html", "UTF-8", null);
+        } catch (Exception e) {
+            finish();
+        }
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
