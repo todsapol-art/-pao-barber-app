@@ -3,17 +3,14 @@ package com.paobarber.app;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.SslErrorHandler;
 import android.net.http.SslError;
-import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebSettings;
-import android.webkit.WebResourceRequest;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -25,27 +22,10 @@ public class MainActivity extends Activity {
     private String pendingBackupJson;
     private static final int CREATE_BACKUP = 4101;
     private static final int OPEN_BACKUP = 4102;
-    private static final String APP_URL = "https://todsapol-art.github.io/-pao-barber-app/";
-    private static final String TRUSTED_HOST = "todsapol-art.github.io";
-    private static final String TRUSTED_PATH = "/-pao-barber-app/";
-
-    private boolean isTrustedUrl(Uri uri) {
-        if (uri == null || !"https".equalsIgnoreCase(uri.getScheme())
-                || !TRUSTED_HOST.equalsIgnoreCase(uri.getHost())
-                || (uri.getPort() != -1 && uri.getPort() != 443)
-                || uri.getUserInfo() != null) return false;
-        String path = uri.getPath();
-        return TRUSTED_PATH.equals(path) || (TRUSTED_PATH + "index.html").equals(path);
-    }
+    private static final String APP_URL = "file:///android_asset/index.html";
 
     private boolean isTrustedPageLoaded() {
-        if (web == null || web.getUrl() == null || web.getProgress() < 100) return false;
-        try { return isTrustedUrl(Uri.parse(web.getUrl())); }
-        catch (Exception e) { return false; }
-    }
-
-    private boolean blockNavigation(Uri uri) {
-        return !isTrustedUrl(uri);
+        return web != null && APP_URL.equals(web.getUrl()) && web.getProgress() >= 100;
     }
 
     private final class BackupBridge {
@@ -96,23 +76,22 @@ public class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
+        settings.setBlockNetworkLoads(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setSupportMultipleWindows(false);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) settings.setSafeBrowsingEnabled(true);
         web.addJavascriptInterface(new BackupBridge(), "PaoNative");
         web.setWebViewClient(new WebViewClient() {
-            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return blockNavigation(request.getUrl());
+            @Override public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
+                return true;
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                return blockNavigation(Uri.parse(url));
+                return true;
             }
             @Override public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
                 handler.cancel();
             }
         });
-        web.setWebChromeClient(new WebChromeClient());
         setContentView(web);
         web.loadUrl(APP_URL);
     }
@@ -156,8 +135,7 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        super.onBackPressed();
     }
 
     @Override protected void onDestroy() {
