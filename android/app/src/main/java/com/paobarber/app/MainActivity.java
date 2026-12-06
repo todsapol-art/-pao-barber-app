@@ -23,7 +23,9 @@ public class MainActivity extends Activity {
                 && "https".equalsIgnoreCase(uri.getScheme())
                 && TRUSTED_HOST.equalsIgnoreCase(uri.getHost())
                 && (uri.getPort() == -1 || uri.getPort() == 443)
-                && uri.getUserInfo() == null;
+                && uri.getUserInfo() == null
+                && uri.getPath() != null
+                && uri.getPath().startsWith("/-pao-barber-app/");
     }
 
     private boolean allowNavigation(Uri uri) {
