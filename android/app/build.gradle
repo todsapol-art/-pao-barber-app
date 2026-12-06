@@ -1,5 +1,11 @@
 plugins { id 'com.android.application' }
 
+def releaseStorePath = System.getenv('PAO_RELEASE_KEYSTORE')
+def releaseStorePassword = System.getenv('PAO_RELEASE_STORE_PASSWORD')
+def releaseKeyAlias = System.getenv('PAO_RELEASE_KEY_ALIAS')
+def releaseKeyPassword = System.getenv('PAO_RELEASE_KEY_PASSWORD')
+def hasReleaseSigning = [releaseStorePath, releaseStorePassword, releaseKeyAlias, releaseKeyPassword].every { it != null && !it.isBlank() }
+
 android {
     namespace 'com.paobarber.app'
     compileSdk 35
@@ -9,5 +15,25 @@ android {
         targetSdk 35
         versionCode 1
         versionName '1.0.0'
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile file(releaseStorePath)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
+        }
     }
 }
