@@ -41,7 +41,15 @@ jobs:
           PY
           node --check /tmp/pao-web.js
           node --check /tmp/pao-android.js
-          cmp /tmp/pao-web.js /tmp/pao-android.js
+          python3 - <<'PY'
+          from pathlib import Path
+          web = Path("/tmp/pao-web.js").read_text(encoding="utf-8")
+          android = Path("/tmp/pao-android.js").read_text(encoding="utf-8")
+          pwa_registration = "\\nif('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));\\n"
+          web = web.replace(pwa_registration, "")
+          if web != android:
+              raise SystemExit("Web and Android app logic differ beyond PWA service-worker registration")
+          PY
       - name: Build debug APK
         run: gradle -p android :app:assembleDebug
       - name: Upload APK
