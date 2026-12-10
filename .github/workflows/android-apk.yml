@@ -24,6 +24,24 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Validate embedded JavaScript in web and Android apps
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          for source, target in [
+              ("index.html", "/tmp/pao-web.js"),
+              ("android/app/src/main/assets/index.html", "/tmp/pao-android.js"),
+          ]:
+              html = Path(source).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
+              if len(scripts) != 1:
+                  raise SystemExit(f"{source}: expected one inline script, found {len(scripts)}")
+              Path(target).write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check /tmp/pao-web.js
+          node --check /tmp/pao-android.js
+          cmp /tmp/pao-web.js /tmp/pao-android.js
       - name: Build debug APK
         run: gradle -p android :app:assembleDebug
       - name: Upload APK
