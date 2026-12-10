@@ -1,6 +1,7 @@
 package com.paobarber.app;
 
 import android.app.Activity;
+import android.graphics.Color;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -69,6 +70,9 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getWindow().setStatusBarColor(Color.rgb(11, 16, 32));
+        getWindow().setNavigationBarColor(Color.rgb(11, 16, 32));
+        getWindow().getDecorView().setSystemUiVisibility(0);
         WebView.setWebContentsDebuggingEnabled(false);
         web = new WebView(this);
         WebSettings settings = web.getSettings();
