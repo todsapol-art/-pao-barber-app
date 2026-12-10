@@ -10,11 +10,12 @@ android {
     namespace 'com.paobarber.app'
     compileSdk 35
     defaultConfig {
-        applicationId 'com.paobarber.app.offline'
+        // Separate package ID: install alongside the existing app without replacing it.
+        applicationId 'com.paobarber.app.offline.v2'
         minSdk 23
         targetSdk 35
-        versionCode 3
-        versionName '1.0.2-offline'
+        versionCode 1
+        versionName '1.0.2-migration'
     }
 
     signingConfigs {
