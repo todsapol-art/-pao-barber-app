@@ -57,6 +57,22 @@ jobs:
           PY
       - name: Build debug APK
         run: gradle -p android :app:assembleDebug
+      - name: Upload APK (do not block delivery on emulator availability)
+        uses: actions/upload-artifact@v4
+        with:
+          name: PAO-BARBER-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+  install-test:
+    needs: build
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PAO-BARBER-debug-apk
+          path: apk
       - name: Install and launch APK in Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -67,13 +83,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
-            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            adb install -r apk/app-debug.apk
             adb shell monkey -p com.paobarber.app.offline.v2 1
             sleep 5
             adb shell dumpsys activity activities | grep -q 'com.paobarber.app.offline.v2/.MainActivity'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: PAO-BARBER-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 30
