@@ -45,7 +45,7 @@ jobs:
           from pathlib import Path
           web = Path("/tmp/pao-web.js").read_text(encoding="utf-8")
           android = Path("/tmp/pao-android.js").read_text(encoding="utf-8")
-          pwa_registration = "\\nif('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));\\n"
+          pwa_registration = chr(10) + "if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));" + chr(10)
           web = web.replace(pwa_registration, "")
           if web != android:
               raise SystemExit("Web and Android app logic differ beyond PWA service-worker registration")
