@@ -36,7 +36,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void saveBackup(String json) {
             if (!isTrustedPageLoaded()) return;
-            if (json == null || json.length() > 5_000_000) {
+            if (json == null || json.getBytes(StandardCharsets.UTF_8).length > 5_000_000) {
                 notifyPage("window.nativeBackupError && window.nativeBackupError('ไฟล์สำรองใหญ่เกินกำหนด');");
                 return;
             }
