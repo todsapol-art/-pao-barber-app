@@ -16,6 +16,18 @@ const items=[['cut','ตัดผม',400],['cut_shave','ตัดผม + โ�
 const key='pao_barber_counter_v1',today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let data;try{data=JSON.parse(localStorage.getItem(key))||{date:today(),counts:{},history:[],log:[]}}catch(e){data={date:today(),counts:{},history:[],log:[]}}
 data.counts||={};data.history||=[];data.log||=[];data.otherAmount=Number(data.otherAmount)||0;data.otherCount=Number(data.otherCount)||0;data.cashAmount=Number(data.cashAmount)||0;data.transferAmount=Number(data.transferAmount)||0;data.tipsAmount=Number(data.tipsAmount)||0;
+// Imported historical records transcribed from the user's screenshots.
+// Only initialize when this app has no saved data; never overwrite an existing database.
+if(!localStorage.getItem(key)){
+ data.history=[
+  {date:'2026-12-04',counts:{cut:6,cut_shave:3,cut_beard:4,beard_trim:0,beard_shave:0,shave_head:0,__otherAmount:0,__otherCount:0},count:13,total:6300},
+  {date:'2026-12-05',counts:{cut:4,cut_shave:0,cut_beard:1,beard_trim:1,beard_shave:1,shave_head:0,__otherAmount:0,__otherCount:0},count:7,total:2800},
+  {date:'2026-12-06',counts:{cut:8,cut_shave:1,cut_beard:2,beard_trim:3,beard_shave:0,shave_head:0,__otherAmount:0,__otherCount:0},count:14,total:5950},
+  {date:'2026-12-09',counts:{cut:3,cut_shave:1,cut_beard:2,beard_trim:0,beard_shave:0,shave_head:0,__otherAmount:0,__otherCount:0},count:6,total:2900}
+ ];
+ save();
+}
+
 const save=()=>localStorage.setItem(key,JSON.stringify(data)),money=n=>'฿'+Number(n||0).toLocaleString('th-TH',{maximumFractionDigits:2}),cnt=c=>items.reduce((s,x)=>s+(+c[x[0]]||0),0)+(Number(c.__otherCount)||0),sum=c=>items.reduce((s,x)=>s+(+c[x[0]]||0)*x[2],0)+(Number(c.__otherAmount)||0)+(Number(c.__tipsAmount)||0);
 function archive(){let old=data.history.find(x=>x.date===data.date);let counts={...(old?.counts||{})};items.forEach(x=>counts[x[0]]=(+counts[x[0]]||0)+(+data.counts[x[0]]||0));counts.__otherAmount=(Number(old?.counts?.__otherAmount)||0)+Number(data.otherAmount||0);counts.__otherCount=(Number(old?.counts?.__otherCount)||0)+Number(data.otherCount||0);counts.__cashAmount=(Number(old?.counts?.__cashAmount)||0)+Number(data.cashAmount||0);counts.__transferAmount=(Number(old?.counts?.__transferAmount)||0)+Number(data.transferAmount||0);counts.__tipsAmount=(Number(old?.counts?.__tipsAmount)||0)+Number(data.tipsAmount||0);let rec={date:data.date,counts,count:cnt(counts),total:sum(counts)};if(old)Object.assign(old,rec);else data.history.push(rec)}
 function ensure(){if(data.date!==today()){if(cnt(data.counts)||data.otherAmount||data.otherCount||data.cashAmount||data.transferAmount||data.tipsAmount)archive();data.date=today();data.counts={};data.otherAmount=0;data.otherCount=0;data.cashAmount=0;data.transferAmount=0;data.tipsAmount=0;data.log=[];save()}}
