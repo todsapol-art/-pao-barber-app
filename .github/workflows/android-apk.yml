@@ -1,13 +1,13 @@
-name: Build PAO BARBER Android APK
+name: Build PAO BARBER Android Debug APK
+
 on:
+  # Manual testing only. Normal updates must use the permanently signed Release APK.
   workflow_dispatch:
-  push:
-    paths:
-      - 'android/**'
-      - '.github/workflows/android-apk.yml'
+
 permissions:
   contents: read
   actions: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -53,10 +53,10 @@ jobs:
           PY
       - name: Build debug APK
         run: gradle -p android :app:assembleDebug
-      - name: Upload APK
+      - name: Upload debug APK for testing only
         uses: actions/upload-artifact@v4
         with:
-          name: PAO-BARBER-Offline-Secure-Debug-APK
+          name: PAO-BARBER-Debug-Testing-Only
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
