@@ -1,13 +1,11 @@
-name: Build PAO BARBER Android Debug APK
-
+name: Build PAO BARBER APK
 on:
-  # Manual testing only. Normal updates must use the permanently signed Release APK.
+  push:
+    branches: [ pao-barber-improvements-2026 ]
   workflow_dispatch:
-
 permissions:
   contents: read
-  actions: read
-
+  actions: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,13 +15,19 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Install Android SDK packages
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Locate Android SDK tools
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          test -d "$ANDROID_HOME/cmdline-tools/latest/bin"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Install Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
       - name: Validate embedded JavaScript in web and Android apps
         run: |
           python3 - <<'PY'
@@ -53,10 +57,9 @@ jobs:
           PY
       - name: Build debug APK
         run: gradle -p android :app:assembleDebug
-      - name: Upload debug APK for testing only
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: PAO-BARBER-Debug-Testing-Only
+          name: PAO-BARBER-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 30
