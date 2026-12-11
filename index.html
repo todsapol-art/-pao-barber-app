@@ -34,23 +34,34 @@ let data;try{data=JSON.parse(localStorage.getItem(key))||{date:today(),counts:{}
 data.counts||={};data.history||=[];data.log||=[];data.otherAmount=Number(data.otherAmount)||0;data.otherCount=Number(data.otherCount)||0;data.cashAmount=Number(data.cashAmount)||0;data.transferAmount=Number(data.transferAmount)||0;data.tipsAmount=Number(data.tipsAmount)||0;
 const save=()=>localStorage.setItem(key,JSON.stringify(data)),money=n=>'฿'+Number(n||0).toLocaleString('th-TH',{maximumFractionDigits:2}),cnt=c=>items.reduce((s,x)=>s+(+c[x[0]]||0),0)+(Number(c.__otherCount)||0),sum=c=>items.reduce((s,x)=>s+(+c[x[0]]||0)*x[2],0)+(Number(c.__otherAmount)||0)+(Number(c.__tipsAmount)||0);
 // One-time import from the user's screenshots. Add only missing dates; preserve existing records.
+// Historical entries transcribed from the user's screenshots.
+// Keep the service-by-service counts so reports and CSV exports remain accurate.
 const importedRecords=[
- {date:'2026-12-04',counts:{__otherAmount:6300,__otherCount:13},count:13,total:6300},
- {date:'2026-12-05',counts:{__otherAmount:2800,__otherCount:7},count:7,total:2800},
- {date:'2026-12-06',counts:{__otherAmount:5950,__otherCount:14},count:14,total:5950},
- {date:'2026-12-09',counts:{__otherAmount:2900,__otherCount:6},count:6,total:2900},
- {date:'2026-12-10',counts:{__otherAmount:5900,__otherCount:14},count:14,total:5900}
+ {date:'2026-12-04',counts:{cut:6,cut_shave:3,cut_beard:4,beard_trim:0,beard_shave:0,shave_head:0},count:13,total:6300},
+ {date:'2026-12-05',counts:{cut:4,cut_shave:0,cut_beard:1,beard_trim:1,beard_shave:1,shave_head:0},count:7,total:2800},
+ {date:'2026-12-06',counts:{cut:8,cut_shave:1,cut_beard:2,beard_trim:3,beard_shave:0,shave_head:0},count:14,total:5950},
+ {date:'2026-12-09',counts:{cut:3,cut_shave:1,cut_beard:2,beard_trim:0,beard_shave:0,shave_head:0},count:6,total:2900},
+ {date:'2026-12-10',counts:{cut:9,cut_shave:1,cut_beard:2,beard_trim:1,beard_shave:1,shave_head:0},count:14,total:5900}
 ];
 let importedAny=false;
 for(const rec of importedRecords){
- if(!data.history.some(h=>h.date===rec.date)){data.history.push(rec);importedAny=true;}
-}
-// The screenshot shows one haircut on 11 Dec. Add it only when today's record is empty.
-if(today()==='2026-12-11' && data.date==='2026-12-11' &&
-   !cnt(data.counts) && !data.otherAmount && !data.otherCount &&
-   !data.history.some(h=>h.date==='2026-12-11')){
- data.counts.cut=1;
- importedAny=true;
+ const existing=data.history.find(h=>h.date===rec.date);
+ if(!existing){
+  data.history.push({...rec,counts:{...rec.counts},screenshotImport:'2026-12-v2'});
+  importedAny=true;
+ }else{
+  const keys=Object.keys(existing.counts||{}).sort().join(',');
+  const oldPlaceholder=keys==='__otherAmount,__otherCount' &&
+    Number(existing.counts.__otherAmount)===rec.total &&
+    Number(existing.counts.__otherCount)===rec.count;
+  if(oldPlaceholder){
+   existing.counts={...rec.counts};
+   existing.count=rec.count;
+   existing.total=rec.total;
+   existing.screenshotImport='2026-12-v2';
+   importedAny=true;
+  }
+ }
 }
 if(importedAny)save();
 function archive(){let old=data.history.find(x=>x.date===data.date);let counts={...(old?.counts||{})};items.forEach(x=>counts[x[0]]=(+counts[x[0]]||0)+(+data.counts[x[0]]||0));counts.__otherAmount=(Number(old?.counts?.__otherAmount)||0)+Number(data.otherAmount||0);counts.__otherCount=(Number(old?.counts?.__otherCount)||0)+Number(data.otherCount||0);counts.__cashAmount=(Number(old?.counts?.__cashAmount)||0)+Number(data.cashAmount||0);counts.__transferAmount=(Number(old?.counts?.__transferAmount)||0)+Number(data.transferAmount||0);counts.__tipsAmount=(Number(old?.counts?.__tipsAmount)||0)+Number(data.tipsAmount||0);let rec={date:data.date,counts,count:cnt(counts),total:sum(counts)};if(old)Object.assign(old,rec);else data.history.push(rec)}
