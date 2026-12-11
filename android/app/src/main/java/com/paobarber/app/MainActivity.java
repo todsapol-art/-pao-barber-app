@@ -24,6 +24,7 @@ import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private volatile boolean trustedPageReady = false;
     private String pendingBackupJson;
     private String pendingCsv;
     private static final int CREATE_BACKUP = 4101;
@@ -32,7 +33,7 @@ public class MainActivity extends Activity {
     private static final String APP_URL = "https://appassets.androidplatform.net/assets/index.html";
 
     private boolean isTrustedPageLoaded() {
-        return web != null && APP_URL.equals(web.getUrl());
+        return web != null && trustedPageReady;
     }
 
     private final class BackupBridge {
@@ -121,6 +122,12 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new BackupBridge(), "PaoNative");
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                trustedPageReady = false;
+            }
+            @Override public void onPageFinished(WebView view, String url) {
+                trustedPageReady = true;
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
                 return true;
             }
@@ -199,6 +206,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        trustedPageReady = false;
         if (web != null) {
             web.stopLoading();
             web.removeJavascriptInterface("PaoNative");
