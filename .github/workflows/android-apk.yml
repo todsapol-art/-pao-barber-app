@@ -84,6 +84,6 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
             adb install -r apk/app-debug.apk
-            adb shell monkey -p com.paobarber.app.offline.v2 1
+            adb shell monkey -p com.paobarber.app.offline.v3 1
             sleep 5
-            adb shell dumpsys activity activities | grep -q 'com.paobarber.app.offline.v2/.MainActivity'
+            adb shell dumpsys activity activities | grep -q 'com.paobarber.app.offline.v3/.MainActivity'
