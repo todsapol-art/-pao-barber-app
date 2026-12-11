@@ -1,5 +1,5 @@
 name: Build PAO BARBER APK
-# Trigger a fresh signed build after keystore secret update
+# Trigger a fresh standalone signed build after keystore secret update
 on:
   push:
     branches: [ pao-barber-improvements-2026 ]
@@ -72,42 +72,32 @@ jobs:
           test -n "$PAO_RELEASE_STORE_PASSWORD" || { echo "Missing PAO_RELEASE_STORE_PASSWORD"; exit 1; }
           test -n "$PAO_RELEASE_KEY_ALIAS" || { echo "Missing PAO_RELEASE_KEY_ALIAS"; exit 1; }
           keytool -list -keystore "$PAO_RELEASE_KEYSTORE" -storepass "$PAO_RELEASE_STORE_PASSWORD" -alias "$PAO_RELEASE_KEY_ALIAS"
-      - name: Build signed release APK
+      - name: Build signed standalone release APK
         env:
           PAO_RELEASE_KEYSTORE: ${{ runner.temp }}/pao-barber-release.jks
           PAO_RELEASE_STORE_PASSWORD: ${{ secrets.PAO_RELEASE_STORE_PASSWORD }}
           PAO_RELEASE_KEY_ALIAS: ${{ secrets.PAO_RELEASE_KEY_ALIAS }}
           PAO_RELEASE_KEY_PASSWORD: ${{ secrets.PAO_RELEASE_KEY_PASSWORD }}
-          PAO_VERSION_CODE: 2
+          PAO_VERSION_CODE: 3
         run: |
           test -n "$PAO_RELEASE_KEY_PASSWORD" || { echo "Missing PAO_RELEASE_KEY_PASSWORD"; exit 1; }
           gradle -p android :app:assembleRelease
-      - name: Upload signed release APK
+      - name: Upload signed standalone release APK
         uses: actions/upload-artifact@v4
         with:
-          name: PAO-BARBER-signed-release-apk
+          name: PAO-BARBER-1.0.4-standalone-release
           path: android/app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: error
-          retention-days: 30
-      - name: Build debug APK for emulator smoke test
-        run: gradle -p android :app:assembleDebug
-      - name: Upload debug APK for emulator test
-        uses: actions/upload-artifact@v4
-        with:
-          name: PAO-BARBER-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
   install-test:
     needs: build
     runs-on: ubuntu-24.04
-    continue-on-error: true
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: PAO-BARBER-debug-apk
+          name: PAO-BARBER-1.0.4-standalone-release
           path: apk
-      - name: Install and launch APK in Android emulator
+      - name: Install and launch signed release APK in Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -117,7 +107,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
-            adb install -r apk/app-debug.apk
-            adb shell monkey -p com.paobarber.app.offline.v3 1
+            adb install apk/app-release.apk
+            adb shell monkey -p com.paobarber.app.offline 1
             sleep 5
-            adb shell dumpsys activity activities | grep -q 'com.paobarber.app.offline.v3/.MainActivity'
+            adb shell dumpsys activity activities | grep -q 'com.paobarber.app.offline/.MainActivity'
