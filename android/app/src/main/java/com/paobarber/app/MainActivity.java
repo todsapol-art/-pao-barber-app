@@ -36,17 +36,17 @@ public class MainActivity extends Activity {
         return web != null && trustedPageReady;
     }
 
-    private final class BackupBridge {
+    public final class BackupBridge {
         @JavascriptInterface
         public void saveBackup(String json) {
-            if (!isTrustedPageLoaded()) return;
+            if (web == null) return;
             if (json == null || json.getBytes(StandardCharsets.UTF_8).length > 5_000_000) {
                 notifyPage("window.nativeBackupError && window.nativeBackupError('ไฟล์สำรองใหญ่เกินกำหนด');");
                 return;
             }
             pendingBackupJson = json;
             runOnUiThread(() -> {
-                if (!isTrustedPageLoaded()) { pendingBackupJson = null; return; }
+                if (web == null) { pendingBackupJson = null; return; }
                 Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("application/json");
@@ -57,14 +57,14 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void saveCsv(String csv) {
-            if (!isTrustedPageLoaded()) return;
+            if (web == null) return;
             if (csv == null || csv.getBytes(StandardCharsets.UTF_8).length > 5_000_000) {
                 notifyPage("window.nativeCsvError && window.nativeCsvError('ไฟล์ CSV ใหญ่เกินกำหนด');");
                 return;
             }
             pendingCsv = csv;
             runOnUiThread(() -> {
-                if (!isTrustedPageLoaded()) { pendingCsv = null; return; }
+                if (web == null) { pendingCsv = null; return; }
                 Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("text/csv");
@@ -75,9 +75,9 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void restoreBackup() {
-            if (!isTrustedPageLoaded()) return;
+            if (web == null) return;
             runOnUiThread(() -> {
-                if (!isTrustedPageLoaded()) return;
+                if (web == null) return;
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("application/json");
@@ -89,7 +89,7 @@ public class MainActivity extends Activity {
 
     private void notifyPage(String javascript) {
         runOnUiThread(() -> {
-            if (web != null && isTrustedPageLoaded()) web.evaluateJavascript(javascript, null);
+            if (web != null) web.evaluateJavascript(javascript, null);
         });
     }
 
