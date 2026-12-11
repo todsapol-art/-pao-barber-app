@@ -8,8 +8,8 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: "pages-${{ github.run_id }}"
-  cancel-in-progress: true
+  group: "pages"
+  cancel-in-progress: false
 jobs:
   deploy:
     environment:
@@ -21,11 +21,15 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Collect web files only
+        run: |
+          mkdir _site
+          cp index.html manifest.webmanifest sw.js icon.svg icon-192.png icon-512.png _site/
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
-          path: .
+          path: _site
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4

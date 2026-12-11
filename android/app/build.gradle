@@ -1,29 +1,34 @@
 plugins { id 'com.android.application' }
 
-def releaseStorePath = System.getenv('PAO_RELEASE_KEYSTORE')
-def releaseStorePassword = System.getenv('PAO_RELEASE_STORE_PASSWORD')
-def releaseKeyAlias = System.getenv('PAO_RELEASE_KEY_ALIAS')
-def releaseKeyPassword = System.getenv('PAO_RELEASE_KEY_PASSWORD')
-def hasReleaseSigning = [releaseStorePath, releaseStorePassword, releaseKeyAlias, releaseKeyPassword].every { it != null && !it.isBlank() }
+/*
+ * Signing: every build MUST use the same key, otherwise a new APK cannot be
+ * installed over the old one (and uninstalling erases the app's data).
+ * The key lives only in GitHub Secrets (PAO_RELEASE_*), never in this repo.
+ */
+def envStore = System.getenv('PAO_RELEASE_KEYSTORE')
+def useEnv = [envStore, System.getenv('PAO_RELEASE_STORE_PASSWORD'), System.getenv('PAO_RELEASE_KEY_ALIAS'), System.getenv('PAO_RELEASE_KEY_PASSWORD')].every { it != null && !it.isBlank() }
 
 android {
     namespace 'com.paobarber.app'
     compileSdk 35
     defaultConfig {
-        applicationId 'com.paobarber.app.offline'
+        // New package id (v2): installs next to the old debug-signed app so its data is never touched.
+        applicationId 'com.paobarber.counter'
         minSdk 23
         targetSdk 35
-        versionCode 2
-        versionName '1.0.1-offline'
+        // Grows with every GitHub build so each update is newer than the last.
+        def run = (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
+        versionCode 100 + run
+        versionName "2.0.${run}"
     }
 
     signingConfigs {
-        if (hasReleaseSigning) {
-            release {
-                storeFile file(releaseStorePath)
-                storePassword releaseStorePassword
-                keyAlias releaseKeyAlias
-                keyPassword releaseKeyPassword
+        if (useEnv) {
+            pao {
+                storeFile file(envStore)
+                storePassword System.getenv('PAO_RELEASE_STORE_PASSWORD')
+                keyAlias System.getenv('PAO_RELEASE_KEY_ALIAS')
+                keyPassword System.getenv('PAO_RELEASE_KEY_PASSWORD')
             }
         }
     }
@@ -31,9 +36,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            if (hasReleaseSigning) {
-                signingConfig signingConfigs.release
-            }
+            if (useEnv) signingConfig signingConfigs.pao
         }
     }
 }

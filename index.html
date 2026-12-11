@@ -2,38 +2,356 @@
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#111827"><meta name="description" content="PAO BARBER แอปนับลูกค้าและสรุปยอดรายวัน"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"><title>PAO BARBER • นับลูกค้า</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1020;--panel:#151d30;--muted:#aab5c8;--gold:#f4c66a;--green:#43d19e}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f8fb;font-family:system-ui,'Noto Sans Thai',sans-serif}main{max-width:620px;margin:auto;padding:16px 14px 30px}header{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 14px}h1{font-size:21px;margin:0}.sub,.date,small,.price,.note{color:var(--muted)}.sub,.date{font-size:12px}.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.tile,.service,.panel{background:var(--panel);border:1px solid #29364e;border-radius:16px;padding:14px}.tile strong{display:block;font-size:28px;margin-top:4px}.money{color:var(--gold)}.section{font-size:14px;font-weight:700;margin:18px 2px 9px}.service{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-bottom:9px}.name{font-weight:700}.price{font-size:12px;margin-top:3px}.controls{display:flex;align-items:center;gap:9px}.count{min-width:25px;text-align:center;font-size:21px;font-weight:800}button{border:0;font:inherit;cursor:pointer;touch-action:manipulation}.plus{width:54px;height:54px;border-radius:15px;background:var(--gold);color:#171717;font-size:31px;font-weight:700}.minus{width:38px;height:38px;border-radius:12px;background:#2b3852;color:white;font-size:22px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}.action,.quick button{padding:13px 8px;border-radius:12px;background:#26334b;color:white;font-size:13px;font-weight:700}.primary{background:var(--green);color:#06271d}.dates{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dates input{width:100%;background:#202b42;color:white;border:1px solid #35445f;border-radius:9px;padding:10px}.quick{display:flex;gap:7px;margin-top:9px}.quick button{flex:1}.rowline{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid #29364e;font-size:13px}.note{font-size:11px;line-height:1.5;margin:14px 3px}.retro-grid{display:grid;grid-template-columns:1fr 82px;gap:8px;align-items:center;margin-top:10px}.retro-grid input{width:100%;background:#202b42;color:white;border:1px solid #35445f;border-radius:9px;padding:10px;font:inherit}.unspecified{margin-top:12px;padding:12px;border:1px dashed #52627d;border-radius:12px}.unspecified input{width:100%;margin-top:8px;background:#202b42;color:white;border:1px solid #35445f;border-radius:9px;padding:12px;font:inherit}.unspecified button{width:100%;padding:11px;border-radius:10px;background:#26334b;color:white;font-weight:700}.retro-save{width:100%;padding:13px;border-radius:12px;background:var(--gold);color:#171717;font-weight:800;margin-top:12px}.install-backdrop{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:18px;z-index:99}.install-card{width:min(100%,420px);background:#151d30;border:1px solid #42516b;border-radius:18px;padding:20px;box-shadow:0 18px 60px #0009}.install-card h2{font-size:19px;margin:0 0 10px}.install-card p,.install-card li{font-size:14px;line-height:1.65;color:#d6deeb}.install-card ol{padding-left:22px;margin:8px 0 16px}.install-card button{width:100%;padding:13px;border-radius:12px;background:var(--gold);color:#171717;font-weight:800}.install-card .subtle{background:#29364e;color:#fff;margin-top:8px}
+.mini{font-size:12px;color:var(--muted);margin-top:4px}.paybar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}.paybar button{padding:11px;border-radius:12px;background:#202b42;color:#cdd6e5;font-weight:700;border:1px solid #35445f}.paybar button.on{background:var(--gold);color:#171717;border-color:var(--gold)}.tiprow{display:grid;grid-template-columns:1fr auto;gap:8px}.tiprow input{width:100%;background:#202b42;color:white;border:1px solid #35445f;border-radius:9px;padding:12px;font:inherit}.wide{grid-column:1/-1}.armed{background:#e0a030!important;color:#171717!important}.danger{background:#5a2330;color:#ffd9de}.subhead{font-size:12px;font-weight:700;color:var(--gold);margin:12px 0 2px}#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:calc(100% - 32px);background:#f7f8fb;color:#111827;padding:12px 16px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 8px 30px #0008;z-index:100;text-align:center}input:disabled{opacity:.6}
 </style></head><body><main><header><div><h1>PAO BARBER</h1><div class="sub">ตัวนับลูกค้า • กด + เพื่อบันทึก</div></div><div style="text-align:right"><button id="installApp" class="action primary" style="padding:10px 12px" hidden>＋ ติดตั้งแอป</button><div id="installStatus" class="date" role="status" aria-live="polite"></div><div class="date" id="today"></div></div></header>
-<section class="summary"><div class="tile"><small>ลูกค้าทั้งหมดวันนี้</small><strong id="people">0</strong></div><div class="tile"><small>ยอดรวมวันนี้</small><strong class="money" id="revenue">฿0</strong></div><div class="tile" style="grid-column:1/-1"><small>ยอดเงินหาร 2</small><strong id="half">฿0</strong></div></section>
-<div class="section">เลือกประเภทบริการเมื่อลูกค้าชำระเงิน</div><section id="services"></section>
-<section class="panel" style="margin-top:12px"><b>เพิ่มยอดเงินแบบไม่ระบุบริการ</b><div class="note">กรอกยอดเงินรวมของวันนี้ได้เลย โดยไม่ต้องเลือกประเภทบริการ</div><button class="action" id="toggleTodayOther" style="width:100%">＋ ใส่ยอดเงินไม่ระบุบริการ</button><div id="todayOtherBox" class="unspecified" hidden><label>ยอดเงิน (บาท)<input id="todayOtherAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="เช่น 1200"></label><label style="display:block;margin-top:10px">จำนวนลูกค้า (ถ้าทราบ)<input id="todayOtherCount" type="number" min="0" step="1" inputmode="numeric" placeholder="ไม่จำเป็นต้องกรอก"></label><button id="saveTodayOther" style="margin-top:10px">บันทึกยอดไม่ระบุบริการ</button></div></section><div class="actions"><button class="action" id="undo">↶ ยกเลิกรายการล่าสุด</button><button class="action primary" id="finish">✓ จบวัน / บันทึกยอด</button><button class="action" id="backup">สำรองข้อมูล</button><button class="action" id="restore">กู้คืนข้อมูล</button><input id="file" type="file" accept="application/json" hidden></div>
-<section class="panel" style="margin-top:14px"><b>เพิ่มยอดย้อนหลัง</b><div class="note">เลือกวันที่ผ่านมา แล้วกรอกจำนวนลูกค้าแต่ละบริการ ระบบจะนำไปรวมกับประวัติของวันนั้น</div><input type="date" id="retroDate" style="width:100%;background:#202b42;color:white;border:1px solid #35445f;border-radius:9px;padding:10px"><div id="retroFields"></div><div class="unspecified"><b>ยอดเงินไม่ระบุบริการ (บาท)</b><input id="retroOtherAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="กรอกยอดเงิน ถ้ามี"><label style="display:block;margin-top:8px">จำนวนลูกค้า (ถ้าทราบ)<input id="retroOtherCount" type="number" min="0" step="1" inputmode="numeric" placeholder="ไม่จำเป็นต้องกรอก"></label></div><button class="retro-save" id="retroSave">บันทึกยอดย้อนหลัง</button><div id="retroStatus" role="status" aria-live="polite" style="margin-top:9px;font-size:13px;color:#aab5c8;min-height:20px"></div></section>
+<section class="summary"><div class="tile"><small>ลูกค้าทั้งหมดวันนี้</small><strong id="people">0</strong></div><div class="tile"><small>ยอดรวมวันนี้</small><strong class="money" id="revenue">฿0</strong></div><div class="tile" style="grid-column:1/-1"><small>ยอดเงินหาร 2</small><strong id="half">฿0</strong><div class="mini" id="payline"></div><div class="mini" id="tipline"></div></div></section>
+<div class="section">เลือกประเภทบริการเมื่อลูกค้าชำระเงิน</div>
+<div class="paybar"><button id="payCash" class="on">เงินสด</button><button id="payTransfer">โอน</button></div><div class="mini" id="payHint" style="margin:0 3px 9px"></div>
+<section id="services"></section>
+<section class="panel" style="margin-top:12px"><b>เพิ่มยอดเงินแบบไม่ระบุบริการ</b><div class="note">กรอกยอดเงินรวมแบบไม่ระบุบริการของวันนี้ ตัวเลขที่บันทึกจะแทนที่ยอดเดิม (เว้นว่างแล้วบันทึก = ล้างเป็น 0)</div><div class="mini" id="otherNow" style="margin-bottom:8px"></div><button class="action" id="toggleTodayOther" style="width:100%">＋ ใส่ยอดเงินไม่ระบุบริการ</button><div id="todayOtherBox" class="unspecified" hidden><label>ยอดเงิน (บาท)<input id="todayOtherAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="เช่น 1200"></label><label style="display:block;margin-top:10px">จำนวนลูกค้า (ถ้าทราบ)<input id="todayOtherCount" type="number" min="0" step="1" inputmode="numeric" placeholder="ไม่จำเป็นต้องกรอก"></label><label style="display:block;margin-top:10px">ในยอดนี้เป็นเงินโอน (บาท)<input id="todayOtherTransfer" type="number" min="0" step="0.01" inputmode="decimal" placeholder="ไม่จำเป็นต้องกรอก"></label><button id="saveTodayOther" style="margin-top:10px">บันทึกยอดไม่ระบุบริการ</button></div></section>
+<section class="panel" style="margin-top:12px"><b>ทิป</b><div class="note">ทิปเก็บแยกต่างหาก ไม่รวมในยอดรวมและยอดหาร 2</div><div class="tiprow"><input id="tipAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="จำนวนทิป (บาท)"><button class="action" id="addTip">＋ เพิ่มทิป</button></div></section>
+<div class="actions"><button class="action" id="undo">↶ ยกเลิกรายการล่าสุด</button><button class="action primary" id="finish">✓ จบวัน / บันทึกยอด</button><button class="action wide" id="undoFinish" hidden>↶ ยกเลิกการจบวัน (เปิดยอดวันนี้กลับมา)</button><button class="action" id="backup">สำรองข้อมูล</button><button class="action" id="restore">กู้คืนข้อมูล</button><input id="file" type="file" accept="application/json,.json" hidden></div>
+<div class="mini" id="backupNote" style="margin:8px 3px 0"></div>
+<section class="panel" id="retroPanel" style="margin-top:14px"><b id="retroTitle">เพิ่มยอดย้อนหลัง</b><div class="note">เลือกวันที่ผ่านมา แล้วกรอกจำนวนลูกค้าแต่ละบริการ ระบบจะนำไปรวมกับประวัติของวันนั้น · ถ้าจะแก้หรือลบ ให้กด "แก้ไข" ที่ประวัติด้านล่าง</div><input type="date" id="retroDate" style="width:100%;background:#202b42;color:white;border:1px solid #35445f;border-radius:9px;padding:10px"><div id="retroFields"></div><div class="unspecified"><b>ยอดเงินไม่ระบุบริการ (บาท)</b><input id="retroOtherAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="กรอกยอดเงิน ถ้ามี"><label style="display:block;margin-top:8px">จำนวนลูกค้า (ถ้าทราบ)<input id="retroOtherCount" type="number" min="0" step="1" inputmode="numeric" placeholder="ไม่จำเป็นต้องกรอก"></label><label style="display:block;margin-top:8px">ยอดเงินโอนของวันนั้น (บาท)<input id="retroTransfer" type="number" min="0" step="0.01" inputmode="decimal" placeholder="ไม่จำเป็นต้องกรอก"></label><label style="display:block;margin-top:8px">ทิปของวันนั้น (บาท)<input id="retroTips" type="number" min="0" step="0.01" inputmode="decimal" placeholder="ไม่จำเป็นต้องกรอก"></label></div><button class="retro-save" id="retroSave">บันทึกยอดย้อนหลัง</button><div id="retroEditBar" class="actions" hidden style="margin-top:9px"><button class="action" id="retroCancel">ยกเลิกการแก้ไข</button><button class="action danger" id="retroDelete">ลบวันนี้</button></div><div id="retroStatus" role="status" aria-live="polite" style="margin-top:9px;font-size:13px;color:#aab5c8;min-height:20px"></div></section>
 <section class="panel" style="margin-top:18px"><b>รวมยอดตามช่วงวันที่</b><div class="dates" style="margin-top:10px"><input type="date" id="from"><input type="date" id="to"></div><div class="quick"><button data-days="7">7 วัน</button><button data-days="30">30 วัน</button><button data-days="month">เดือนนี้</button></div><div style="margin-top:12px" id="range"></div></section>
-<section class="panel" style="margin-top:14px"><b>ประวัติยอดที่บันทึก</b><div id="history" style="margin-top:8px"></div></section>
-<div class="note">ข้อมูลเก็บในเบราว์เซอร์ของเครื่องนี้ ไม่ส่งไปที่อื่น ควรกดสำรองข้อมูลเป็นระยะ และเก็บไฟล์สำรองไว้</div></main>
-
+<section class="panel" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>ประวัติยอดที่บันทึก</b><button class="action" id="exportCsv" style="padding:8px 10px">ส่งออก CSV (Excel)</button></div><div id="history" style="margin-top:8px"></div></section>
+<div class="note">ข้อมูลเก็บในเครื่องนี้เท่านั้น ไม่ส่งไปที่อื่น ควรกดสำรองข้อมูลเป็นระยะ และเก็บไฟล์สำรองไว้นอกเครื่อง</div></main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
 <script>
 const items=[['cut','ตัดผม',400],['cut_shave','ตัดผม + โกนหนวด',500],['cut_beard','ตัดผม + แต่งหนวด',600],['beard_trim','แต่งหนวด',350],['beard_shave','โกนหนวด',250],['shave_head','โกนหัว',400]];
-const key='pao_barber_counter_v1',today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-let data;try{data=JSON.parse(localStorage.getItem(key))||{date:today(),counts:{},history:[],log:[]}}catch(e){data={date:today(),counts:{},history:[],log:[]}}
-data.counts||={};data.history||=[];data.log||=[];data.otherAmount=Number(data.otherAmount)||0;data.otherCount=Number(data.otherCount)||0;
-const save=()=>localStorage.setItem(key,JSON.stringify(data)),money=n=>'฿'+Number(n||0).toLocaleString('th-TH',{maximumFractionDigits:2}),cnt=c=>items.reduce((s,x)=>s+(+c[x[0]]||0),0)+(Number(c.__otherCount)||0),sum=c=>items.reduce((s,x)=>s+(+c[x[0]]||0)*x[2],0)+(Number(c.__otherAmount)||0);
-function archive(){let old=data.history.find(x=>x.date===data.date);let counts={...(old?.counts||{})};items.forEach(x=>counts[x[0]]=(+counts[x[0]]||0)+(+data.counts[x[0]]||0));counts.__otherAmount=(Number(old?.counts?.__otherAmount)||0)+Number(data.otherAmount||0);counts.__otherCount=(Number(old?.counts?.__otherCount)||0)+Number(data.otherCount||0);let rec={date:data.date,counts,count:cnt(counts),total:sum(counts)};if(old)Object.assign(old,rec);else data.history.push(rec)}
-function ensure(){if(data.date!==today()){if(cnt(data.counts)||data.otherAmount||data.otherCount)archive();data.date=today();data.counts={};data.otherAmount=0;data.otherCount=0;data.log=[];save()}}
+const key='pao_barber_counter_v1';
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const yesterday=()=>{let d=new Date();d.setDate(d.getDate()-1);return ymd(d)};
+const isDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
+const num=v=>{v=Number(v);return Number.isFinite(v)&&v>0?Math.round(v*100)/100:0};
+const int=v=>Math.floor(num(v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'฿'+Number(n||0).toLocaleString('th-TH',{maximumFractionDigits:2});
+const cnt=c=>items.reduce((s,x)=>s+(+c[x[0]]||0),0)+(Number(c.__otherCount)||0);
+const sum=c=>items.reduce((s,x)=>s+(+c[x[0]]||0)*x[2],0)+(Number(c.__otherAmount)||0);
+const blank=()=>({date:today(),counts:{},history:[],log:[]});
+
+let data;
+try{data=JSON.parse(localStorage.getItem(key))||blank()}catch(e){data=blank()}
+function normalize(d){
+ d.counts=d.counts&&typeof d.counts==='object'?d.counts:{};
+ d.history=Array.isArray(d.history)?d.history:[];
+ d.log=Array.isArray(d.log)?d.log:[];
+ d.tcounts=d.tcounts&&typeof d.tcounts==='object'?d.tcounts:{};
+ d.otherAmount=Number(d.otherAmount)||0;d.otherCount=Number(d.otherCount)||0;
+ d.otherTransfer=Number(d.otherTransfer)||0;d.tips=Number(d.tips)||0;
+ if(!isDate(d.date))d.date=today();
+ return d;
+}
+normalize(data);
+
+let storageWarned=false;
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(data));storageWarned=false;return true}
+ catch(e){if(!storageWarned){storageWarned=true;toast('บันทึกลงเครื่องไม่สำเร็จ พื้นที่อาจเต็ม กรุณาสำรองข้อมูลทันที',6000)}return false}
+}
+let toastTimer=null;
+function toast(msg,ms=2600){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,ms)}
+
+/* ปุ่มที่ต้องกดยืนยัน 2 ครั้ง (ใช้ได้ทั้งเว็บและแอป ไม่พึ่งกล่องยืนยันของระบบ) */
+function twoTap(btn,armedText,action,ms=8000){
+ const normal=btn.textContent;let armed=false,timer=null;
+ btn.addEventListener('click',()=>{
+  if(!armed){if(action.check&&!action.check())return;armed=true;btn.textContent=armedText();btn.classList.add('armed');clearTimeout(timer);timer=setTimeout(reset,ms);return}
+  reset();if(action.check&&!action.check())return;action.run();
+ });
+ function reset(){armed=false;clearTimeout(timer);btn.classList.remove('armed');btn.textContent=normal}
+ return reset;
+}
+
+const todayCounts=()=>({...data.counts,__otherAmount:data.otherAmount,__otherCount:data.otherCount});
+const todayTotal=()=>sum(todayCounts());
+const todayTransfer=()=>Math.min(todayTotal(),items.reduce((s,x)=>s+(+data.tcounts[x[0]]||0)*x[2],0)+data.otherTransfer);
+const todayHasData=()=>!!(cnt(todayCounts())||data.otherAmount||data.tips);
+
+function archive(){
+ let old=data.history.find(x=>x.date===data.date);
+ let counts={...(old?.counts||{})};
+ items.forEach(x=>counts[x[0]]=(+counts[x[0]]||0)+(+data.counts[x[0]]||0));
+ counts.__otherAmount=(Number(old?.counts?.__otherAmount)||0)+Number(data.otherAmount||0);
+ counts.__otherCount=(Number(old?.counts?.__otherCount)||0)+Number(data.otherCount||0);
+ let rec={date:data.date,counts,count:cnt(counts),total:sum(counts),transfer:(Number(old?.transfer)||0)+todayTransfer(),tips:(Number(old?.tips)||0)+data.tips};
+ if(old)Object.assign(old,rec);else data.history.push(rec);
+}
+function clearToday(){data.counts={};data.tcounts={};data.otherAmount=0;data.otherCount=0;data.otherTransfer=0;data.tips=0;data.log=[]}
+
+/* ตรวจว่าขึ้นวันใหม่หรือยัง: เรียกก่อนทุกการกด เพื่อไม่ให้ลูกค้าวันใหม่ไปรวมกับเมื่อวาน */
+function ensure(){
+ if(data.date===today())return false;
+ if(todayHasData())archive();
+ const oldDate=data.date;
+ data.date=today();clearToday();data.lastFinish=null;save();
+ $('retroDate').max=yesterday();
+ if($('to').value===oldDate){$('to').value=today()}
+ return true;
+}
+
 function label(s){let [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})}
-function render(){ensure();document.getElementById('today').textContent=label(today());let todayCounts={...data.counts,__otherAmount:data.otherAmount,__otherCount:data.otherCount};let n=cnt(todayCounts),v=sum(todayCounts);people.textContent=n;revenue.textContent=money(v);half.textContent=money(v/2);services.innerHTML=items.map(x=>'<div class="service"><div><div class="name">'+x[1]+'</div><div class="price">'+money(x[2])+' / ครั้ง</div></div><div class="controls"><button class="minus" data-m="'+x[0]+'">−</button><span class="count">'+(data.counts[x[0]]||0)+'</span><button class="plus" data-p="'+x[0]+'">+</button></div></div>').join('');document.getElementById('history').innerHTML=data.history.length?data.history.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(h=>'<div class="rowline"><span>'+label(h.date)+' · '+h.count+' คน<br><small>'+money(h.total)+'</small></span><span style="display:flex;align-items:center;gap:8px"><b>'+money(h.total)+'</b><button class="action" style="padding:7px 10px" data-edit-date="'+h.date+'">แก้ไข</button></span></div>').join(''):'<small>ยังไม่มีประวัติ</small>';rangeView()}
-services.addEventListener('click',e=>{let p=e.target.closest('[data-p]'),m=e.target.closest('[data-m]');if(p){let id=p.dataset.p;data.counts[id]=(data.counts[id]||0)+1;data.log.push({id,delta:1});save();render()}if(m){let id=m.dataset.m;if(data.counts[id]>0){data.counts[id]--;data.log.push({id,delta:-1});save();render()}}});
-undo.onclick=()=>{let x=data.log.pop();if(!x)return;data.counts[x.id]=Math.max(0,(data.counts[x.id]||0)-x.delta);save();render()};
-let finishArmed=false,finishTimer=null;const finishButton=document.getElementById('finish');finishButton.addEventListener('click',()=>{const peopleNow=cnt({...data.counts,__otherCount:data.otherCount}),totalNow=sum({...data.counts,__otherAmount:data.otherAmount});if(!peopleNow&&!data.otherAmount){finishButton.textContent='วันนี้ยังไม่มีรายการ';setTimeout(()=>finishButton.textContent='✓ จบวัน / บันทึกยอด',2200);return}if(!finishArmed){finishArmed=true;finishButton.textContent='ยืนยันจบวันอีกครั้ง';if(finishTimer)clearTimeout(finishTimer);finishTimer=setTimeout(()=>{finishArmed=false;finishButton.textContent='✓ จบวัน / บันทึกยอด'},8000);return}finishArmed=false;if(finishTimer)clearTimeout(finishTimer);archive();data.counts={};data.otherAmount=0;data.otherCount=0;data.log=[];save();render();finishButton.textContent='✓ จบวัน / บันทึกยอด'});
-function restoreFromText(text){try{let d=JSON.parse(text);if(!d.counts||!Array.isArray(d.history)||!d.date)throw 0;if(!confirm('ข้อมูลปัจจุบันจะถูกแทนที่ ต้องการกู้คืนหรือไม่?'))return;data={date:d.date,counts:d.counts,history:d.history,log:d.log||[],otherAmount:Number(d.otherAmount)||0,otherCount:Number(d.otherCount)||0};save();render();alert('กู้คืนแล้ว')}catch(e){alert('ไฟล์สำรองไม่ถูกต้อง')}}
-window.receiveNativeBackup=function(b64){try{const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));restoreFromText(new TextDecoder('utf-8').decode(bytes))}catch(e){alert('อ่านไฟล์สำรองไม่สำเร็จ')}};
-window.nativeBackupSaved=function(){alert('บันทึกไฟล์สำรองแล้ว')};
-window.nativeBackupError=function(message){alert(message||'เกิดข้อผิดพลาด')};
-backup.onclick=()=>{save();const json=JSON.stringify(data,null,2);if(window.PaoNative&&PaoNative.saveBackup){PaoNative.saveBackup(json);return}let a=document.createElement('a'),u=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.href=u;a.download='pao-barber-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
-restore.onclick=()=>{if(window.PaoNative&&PaoNative.restoreBackup){PaoNative.restoreBackup();return}file.click()};
-file.onchange=async e=>{try{if(e.target.files[0])restoreFromText(await e.target.files[0].text())}catch(e){alert('อ่านไฟล์สำรองไม่สำเร็จ')}file.value=''};
-const retroDate=document.getElementById('retroDate'),retroFields=document.getElementById('retroFields'),retroOtherAmount=document.getElementById('retroOtherAmount'),retroOtherCount=document.getElementById('retroOtherCount');let editingDate=null;retroDate.max=(()=>{let d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();retroDate.value=retroDate.max;retroFields.innerHTML=items.map(x=>'<label class="retro-grid"><span>'+x[1]+' · '+money(x[2])+'</span><input type="number" min="0" step="1" inputmode="numeric" value="0" data-retro="'+x[0]+'" aria-label="'+x[1]+' จำนวนคน"></label>').join('');const retroSave=document.getElementById('retroSave');document.getElementById('toggleTodayOther').onclick=()=>{document.getElementById('todayOtherBox').hidden=!document.getElementById('todayOtherBox').hidden;document.getElementById('todayOtherAmount').value=data.otherAmount||'';document.getElementById('todayOtherCount').value=data.otherCount||''};document.getElementById('saveTodayOther').onclick=()=>{let a=Math.max(0,Number(document.getElementById('todayOtherAmount').value)||0),c=Math.max(0,Math.floor(Number(document.getElementById('todayOtherCount').value)||0));if(!a&&!c){alert('กรอกยอดเงินหรือจำนวนลูกค้า');return}data.otherAmount=a;data.otherCount=c;save();render();document.getElementById('todayOtherBox').hidden=true;alert('บันทึกยอดไม่ระบุบริการแล้ว')};function resetRetroEditor(){editingDate=null;retroDate.value=retroDate.max;retroFields.querySelectorAll('[data-retro]').forEach(i=>i.value=0);retroOtherAmount.value='';retroOtherCount.value='';retroSave.textContent='บันทึกยอดย้อนหลัง'}document.getElementById('history').addEventListener('click',e=>{let b=e.target.closest('[data-edit-date]');if(!b)return;let date=b.dataset.editDate,rec=data.history.find(x=>x.date===date);if(!rec)return;editingDate=date;retroDate.value=date;retroFields.querySelectorAll('[data-retro]').forEach(i=>i.value=rec.counts?.[i.dataset.retro]||0);retroOtherAmount.value=rec.counts?.__otherAmount||'';retroOtherCount.value=rec.counts?.__otherCount||'';retroSave.textContent='บันทึกการแก้ไขยอด';document.querySelector('.panel').scrollIntoView({behavior:'smooth',block:'center'});});retroSave.addEventListener('click',()=>{const status=document.getElementById('retroStatus');try{const date=retroDate.value;if(!date||date>=today()){status.textContent='กรุณาเลือกวันที่ผ่านมาแล้ว';return}const counts={};retroFields.querySelectorAll('[data-retro]').forEach(i=>{counts[i.dataset.retro]=Math.max(0,Math.floor(Number(i.value)||0))});counts.__otherAmount=Math.max(0,Number(retroOtherAmount.value)||0);counts.__otherCount=Math.max(0,Math.floor(Number(retroOtherCount.value)||0));const totalCount=cnt(counts);if(!totalCount&&!counts.__otherAmount){status.textContent='กรุณากรอกจำนวนลูกค้าหรือยอดเงินอย่างน้อยหนึ่งรายการ';return}if(editingDate){const rec=data.history.find(x=>x.date===editingDate);if(!rec){status.textContent='ไม่พบรายการเดิม กรุณาเลือกแก้ไขอีกครั้ง';resetRetroEditor();return}rec.counts=counts;rec.count=totalCount;rec.total=sum(counts);save();resetRetroEditor();render();status.textContent='บันทึกการแก้ไขยอดย้อนหลังเรียบร้อยแล้ว';return}const existing=data.history.find(x=>x.date===date);if(existing){existing.counts||={};items.forEach(x=>existing.counts[x[0]]=(+existing.counts[x[0]]||0)+(+counts[x[0]]||0));existing.counts.__otherAmount=(Number(existing.counts.__otherAmount)||0)+counts.__otherAmount;existing.counts.__otherCount=(Number(existing.counts.__otherCount)||0)+counts.__otherCount;existing.count=cnt(existing.counts);existing.total=sum(existing.counts)}else data.history.push({date,counts,count:totalCount,total:sum(counts)});save();resetRetroEditor();render();status.textContent='บันทึกยอดย้อนหลังเรียบร้อยแล้ว · '+totalCount+' คน · '+money(sum(counts))}catch(error){status.textContent='บันทึกไม่สำเร็จ: '+(error&&error.message?error.message:'เกิดข้อผิดพลาด');console.error('Retro save failed',error)}});
-function rangeView(){let a=from.value,b=to.value;if(!a||!b||a>b){range.innerHTML='<small>เลือกช่วงวันที่เพื่อดูยอดรวม</small>';return}let map=new Map(data.history.map(x=>[x.date,x]));if(cnt({...data.counts,__otherCount:data.otherCount})||data.otherAmount)map.set(data.date,{date:data.date,count:cnt({...data.counts,__otherCount:data.otherCount}),total:sum({...data.counts,__otherAmount:data.otherAmount})});let rows=[...map.values()].filter(x=>x.date>=a&&x.date<=b),c=rows.reduce((s,x)=>s+x.count,0),v=rows.reduce((s,x)=>s+x.total,0),days=Math.max(1,Math.round((new Date(b)-new Date(a))/86400000)+1);range.innerHTML='<div class="rowline"><span>ลูกค้ารวม</span><b>'+c+' คน</b></div><div class="rowline"><span>ยอดเงินรวม</span><b>'+money(v)+'</b></div><div class="rowline"><span>ยอดหาร 2</span><b>'+money(v/2)+'</b></div><div class="rowline"><span>เฉลี่ยต่อวัน</span><b>'+money(v/days)+'</b></div>'+rows.sort((x,y)=>x.date.localeCompare(y.date)).map(x=>'<div class="rowline"><span>'+label(x.date)+' · '+x.count+' คน</span><b>'+money(x.total)+'</b></div>').join('')}
-from.onchange=to.onchange=rangeView;document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>{let d=new Date(),s=new Date();if(b.dataset.days==='month')s=new Date(d.getFullYear(),d.getMonth(),1);else s.setDate(d.getDate()-(+b.dataset.days-1));let f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');from.value=f(s);to.value=f(d);rangeView()});let d=new Date();from.value=new Date(d.getFullYear(),d.getMonth(),d.getDate()-6).toISOString().slice(0,10);to.value=today();render();
+function weekday(s){let [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('th-TH',{weekday:'short'})}
+
+let payNext='cash';
+function renderPay(){$('payCash').classList.toggle('on',payNext==='cash');$('payTransfer').classList.toggle('on',payNext==='transfer');$('payHint').textContent=payNext==='transfer'?'ลูกค้าคนถัดไปจ่ายโอน (กลับเป็นเงินสดอัตโนมัติหลังกด +)':'ลูกค้าคนถัดไปจ่ายเงินสด'}
+
+function render(){
+ ensure();
+ $('today').textContent=label(today());
+ const tc=todayCounts(),n=cnt(tc),v=sum(tc),tr=todayTransfer();
+ $('people').textContent=n;$('revenue').textContent=money(v);$('half').textContent=money(v/2);
+ $('payline').textContent='เงินสด '+money(v-tr)+' · โอน '+money(tr);
+ $('tipline').textContent=data.tips?'ทิปวันนี้ '+money(data.tips)+' (แยกจากยอดหาร 2)':'';
+ $('services').innerHTML=items.map(x=>{const c=+data.counts[x[0]]||0,t=+data.tcounts[x[0]]||0;return '<div class="service"><div><div class="name">'+x[1]+'</div><div class="price">'+money(x[2])+' / ครั้ง'+(t?' · โอน '+t:'')+'</div></div><div class="controls"><button class="minus" data-m="'+x[0]+'" aria-label="ลด '+x[1]+'">−</button><span class="count">'+c+'</span><button class="plus" data-p="'+x[0]+'" aria-label="เพิ่ม '+x[1]+'">+</button></div></div>'}).join('');
+ $('otherNow').textContent=data.otherAmount||data.otherCount?'ตอนนี้: '+money(data.otherAmount)+(data.otherCount?' · '+data.otherCount+' คน':'')+(data.otherTransfer?' · โอน '+money(data.otherTransfer):''):'';
+ renderPay();
+ $('undoFinish').hidden=!(data.lastFinish&&data.lastFinish.date===data.date&&!todayHasData());
+ $('retroDate').max=yesterday();
+ const hist=data.history.slice().sort((a,b)=>b.date.localeCompare(a.date));
+ $('history').innerHTML=hist.length?hist.map(h=>{const extra=[];if(Number(h.transfer))extra.push('โอน '+money(h.transfer));if(Number(h.tips))extra.push('ทิป '+money(h.tips));return '<div class="rowline"><span>'+esc(label(h.date))+' · '+esc(h.count)+' คน<br><small>หาร 2: '+money(h.total/2)+(extra.length?' · '+extra.join(' · '):'')+'</small></span><span style="display:flex;align-items:center;gap:8px"><b>'+money(h.total)+'</b><button class="action" style="padding:7px 10px" data-edit-date="'+esc(h.date)+'">แก้ไข</button></span></div>'}).join(''):'<small>ยังไม่มีประวัติ</small>';
+ renderBackupNote();
+ rangeView();
+}
+
+function renderBackupNote(){
+ const el=$('backupNote');
+ if(!data.history.length&&!todayHasData()){el.textContent='';return}
+ if(!data.lastBackup){el.textContent='ยังไม่เคยสำรองข้อมูล กด "สำรองข้อมูล" แล้วเก็บไฟล์ไว้ (เช่น ส่งเข้า LINE/Drive ของตัวเอง)';return}
+ const days=Math.floor((new Date(today())-new Date(data.lastBackup.slice(0,10)))/86400000);
+ el.textContent=days>=7?'สำรองข้อมูลครั้งล่าสุด '+days+' วันที่แล้ว ควรสำรองใหม่':'สำรองข้อมูลล่าสุด '+label(data.lastBackup.slice(0,10));
+}
+
+/* ---- ปุ่ม + / − ---- */
+$('services').addEventListener('click',e=>{
+ let p=e.target.closest('[data-p]'),m=e.target.closest('[data-m]');
+ if(!p&&!m)return;
+ if(ensure()){render();toast('ขึ้นวันใหม่แล้ว ยอดเมื่อวานบันทึกเข้าประวัติแล้ว กรุณากดอีกครั้ง',4000);return}
+ if(p){let id=p.dataset.p,pay=payNext;
+  data.counts[id]=(+data.counts[id]||0)+1;
+  if(pay==='transfer')data.tcounts[id]=(+data.tcounts[id]||0)+1;
+  data.log.push({id,delta:1,pay});payNext='cash';save();render()}
+ if(m){let id=m.dataset.m,c=+data.counts[id]||0,t=+data.tcounts[id]||0;
+  if(c>0){let pay=(c-t)>0?'cash':'transfer';data.counts[id]=c-1;if(pay==='transfer')data.tcounts[id]=t-1;data.log.push({id,delta:-1,pay});save();render()}}
+});
+$('payCash').onclick=()=>{payNext='cash';renderPay()};
+$('payTransfer').onclick=()=>{payNext='transfer';renderPay()};
+
+/* ---- ยกเลิกรายการล่าสุด ---- */
+$('undo').onclick=()=>{
+ if(ensure()){render();return}
+ let x=data.log.pop();
+ if(!x){toast('ไม่มีรายการให้ยกเลิก');return}
+ if(x.kind==='other'){data.otherAmount=num(x.prev?.amount);data.otherCount=int(x.prev?.count);data.otherTransfer=num(x.prev?.transfer);toast('ยกเลิกการแก้ยอดไม่ระบุบริการแล้ว')}
+ else if(x.kind==='tip'){data.tips=Math.max(0,Math.round((data.tips-num(x.amount))*100)/100);toast('ยกเลิกทิป '+money(x.amount)+' แล้ว')}
+ else if(x.id){
+  data.counts[x.id]=Math.max(0,(+data.counts[x.id]||0)-x.delta);
+  if(x.pay==='transfer')data.tcounts[x.id]=Math.max(0,(+data.tcounts[x.id]||0)-x.delta);
+  data.tcounts[x.id]=Math.min(+data.tcounts[x.id]||0,+data.counts[x.id]||0);
+  const it=items.find(i=>i[0]===x.id);toast('ยกเลิก '+(x.delta>0?'+':'−')+' '+(it?it[1]:''))}
+ save();render();
+};
+
+/* ---- จบวัน (กด 2 ครั้ง) ---- */
+twoTap($('finish'),()=>'กดอีกครั้งเพื่อยืนยัน · '+cnt(todayCounts())+' คน '+money(todayTotal()),{
+ check(){if(ensure()){render();toast('ขึ้นวันใหม่แล้ว ยอดเมื่อวานบันทึกเข้าประวัติแล้ว');return false}
+  if(!cnt(todayCounts())&&!data.otherAmount&&!data.tips){toast('วันนี้ยังไม่มีรายการ');return false}return true},
+ run(){
+  const prev=data.history.find(x=>x.date===data.date);
+  const snap={date:data.date,counts:{...data.counts},tcounts:{...data.tcounts},otherAmount:data.otherAmount,otherCount:data.otherCount,otherTransfer:data.otherTransfer,tips:data.tips,log:data.log.slice(),prevRec:prev?JSON.parse(JSON.stringify(prev)):null};
+  const total=todayTotal();
+  archive();clearToday();data.lastFinish=snap;save();render();
+  toast('บันทึกยอดวันนี้แล้ว '+money(total)+' · หาร 2 '+money(total/2),4000);
+ }
+});
+twoTap($('undoFinish'),()=>'กดอีกครั้งเพื่อเปิดยอดวันนี้กลับมา',{
+ check(){return !!(data.lastFinish&&data.lastFinish.date===data.date&&!todayHasData())},
+ run(){
+  const s=data.lastFinish;
+  data.history=data.history.filter(x=>x.date!==s.date);
+  if(s.prevRec)data.history.push(s.prevRec);
+  data.counts=s.counts;data.tcounts=s.tcounts||{};data.otherAmount=s.otherAmount;data.otherCount=s.otherCount;data.otherTransfer=s.otherTransfer||0;data.tips=s.tips||0;data.log=s.log||[];data.lastFinish=null;
+  save();render();toast('เปิดยอดวันนี้กลับมาแล้ว');
+ }
+});
+
+/* ---- ยอดไม่ระบุบริการ (ตั้งค่า แทนที่ยอดเดิม) ---- */
+$('toggleTodayOther').onclick=()=>{const box=$('todayOtherBox');box.hidden=!box.hidden;$('todayOtherAmount').value=data.otherAmount||'';$('todayOtherCount').value=data.otherCount||'';$('todayOtherTransfer').value=data.otherTransfer||''};
+$('saveTodayOther').onclick=()=>{
+ if(ensure())render();
+ let a=num($('todayOtherAmount').value),c=int($('todayOtherCount').value),t=Math.min(a,num($('todayOtherTransfer').value));
+ data.log.push({kind:'other',prev:{amount:data.otherAmount,count:data.otherCount,transfer:data.otherTransfer}});
+ data.otherAmount=a;data.otherCount=c;data.otherTransfer=t;save();render();
+ $('todayOtherBox').hidden=true;
+ toast(a||c?'บันทึกยอดไม่ระบุบริการแล้ว '+money(a):'ล้างยอดไม่ระบุบริการของวันนี้แล้ว');
+};
+
+/* ---- ทิป ---- */
+$('addTip').onclick=()=>{
+ if(ensure())render();
+ let a=num($('tipAmount').value);
+ if(!a){toast('กรอกจำนวนทิป');return}
+ data.tips=Math.round((data.tips+a)*100)/100;data.log.push({kind:'tip',amount:a});
+ $('tipAmount').value='';save();render();toast('เพิ่มทิป '+money(a)+' แล้ว');
+};
+
+/* ---- สำรอง / กู้คืน / ส่งออก ---- */
+function downloadFile(name,mime,text){
+ if(window.PaoNative&&PaoNative.saveFile){PaoNative.saveFile(name,mime,text);return 'native'}
+ let a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:mime}));
+ a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);return 'web';
+}
+let pendingBackupMark=false;
+$('backup').onclick=()=>{
+ ensure();
+ const copy={...data,lastBackup:new Date().toISOString(),appVersion:2};
+ const how=downloadFile('pao-barber-backup-'+today()+'.json','application/json',JSON.stringify(copy,null,2));
+ if(how==='web'){data.lastBackup=copy.lastBackup;save();render();toast('ดาวน์โหลดไฟล์สำรองแล้ว')}
+ else pendingBackupMark=copy.lastBackup;
+};
+window.nativeBackupSaved=function(){if(pendingBackupMark){data.lastBackup=pendingBackupMark;pendingBackupMark=false;save();render()}toast('บันทึกไฟล์แล้ว')};
+window.nativeBackupError=function(message){pendingBackupMark=false;toast(message||'เกิดข้อผิดพลาด',4000)};
+
+function cleanCounts(c){const o={};items.forEach(x=>o[x[0]]=int(c?.[x[0]]));o.__otherAmount=num(c?.__otherAmount);o.__otherCount=int(c?.__otherCount);return o}
+function parseBackup(text){
+ let d=JSON.parse(text);
+ if(!d||typeof d!=='object'||!Array.isArray(d.history)||!d.counts)throw new Error('format');
+ const byDate=new Map();
+ d.history.forEach(h=>{
+  if(!h||!isDate(h.date))throw new Error('date');
+  const counts=cleanCounts(h.counts);
+  const total=Number.isFinite(Number(h.total))&&Number(h.total)>=0?Number(h.total):sum(counts);
+  const count=Number.isFinite(Number(h.count))&&Number(h.count)>=0?Math.floor(Number(h.count)):cnt(counts);
+  byDate.set(h.date,{date:h.date,counts,count,total,transfer:Math.min(total,num(h.transfer)),tips:num(h.tips)});
+ });
+ const out=normalize({date:isDate(d.date)?d.date:today(),counts:{},history:[...byDate.values()],log:[]});
+ items.forEach(x=>{const c=int(d.counts[x[0]]);if(c)out.counts[x[0]]=c;const t=Math.min(c,int(d.tcounts?.[x[0]]));if(t)out.tcounts[x[0]]=t});
+ out.otherAmount=num(d.otherAmount);out.otherCount=int(d.otherCount);out.otherTransfer=Math.min(out.otherAmount,num(d.otherTransfer));out.tips=num(d.tips);
+ out.log=Array.isArray(d.log)?d.log.filter(x=>x&&typeof x==='object').slice(-500):[];
+ if(typeof d.lastBackup==='string')out.lastBackup=d.lastBackup;
+ return out;
+}
+function restoreFromText(text){
+ let next;
+ try{next=parseBackup(text)}catch(e){toast('ไฟล์สำรองไม่ถูกต้อง ข้อมูลเดิมไม่ถูกแตะต้อง',4500);return}
+ const latest=next.history.map(h=>h.date).sort().pop();
+ const msg='ไฟล์นี้มีประวัติ '+next.history.length+' วัน'+(latest?' (ล่าสุด '+label(latest)+')':'')+'\nข้อมูลปัจจุบันในเครื่องจะถูกแทนที่ทั้งหมด ต้องการกู้คืนหรือไม่?';
+ if(!confirm(msg))return;
+ try{localStorage.setItem(key+'_before_restore',JSON.stringify(data))}catch(e){}
+ data=next;ensure();save();render();toast('กู้คืนแล้ว · ประวัติ '+data.history.length+' วัน',4000);
+}
+window.receiveNativeBackup=function(b64){try{const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));restoreFromText(new TextDecoder('utf-8').decode(bytes))}catch(e){toast('อ่านไฟล์สำรองไม่สำเร็จ')}};
+$('restore').onclick=()=>{if(window.PaoNative&&PaoNative.restoreBackup){PaoNative.restoreBackup();return}$('file').click()};
+$('file').onchange=async e=>{try{if(e.target.files[0])restoreFromText(await e.target.files[0].text())}catch(err){toast('อ่านไฟล์สำรองไม่สำเร็จ')}$('file').value=''};
+
+function allRows(){
+ const map=new Map(data.history.map(x=>[x.date,x]));
+ if(todayHasData()){const tc=todayCounts();map.set(data.date,{date:data.date,counts:tc,count:cnt(tc),total:sum(tc),transfer:todayTransfer(),tips:data.tips,live:true})}
+ return [...map.values()];
+}
+$('exportCsv').onclick=()=>{
+ ensure();
+ const rows=allRows().sort((a,b)=>a.date.localeCompare(b.date));
+ if(!rows.length){toast('ยังไม่มีข้อมูลให้ส่งออก');return}
+ const head=['วันที่',...items.map(x=>x[1]+' ('+x[2]+')'),'ลูกค้าไม่ระบุบริการ','ยอดไม่ระบุบริการ','ลูกค้ารวม','ยอดรวม','หาร 2','เงินโอน','เงินสด','ทิป'];
+ const q=v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const lines=[head.map(q).join(',')].concat(rows.map(r=>{const c=r.counts||{},tr=Number(r.transfer)||0;return [r.date+(r.live?' (วันนี้ ยังไม่จบวัน)':''),...items.map(x=>+c[x[0]]||0),+c.__otherCount||0,+c.__otherAmount||0,r.count,r.total,r.total/2,tr,r.total-tr,Number(r.tips)||0].map(q).join(',')}));
+ const how=downloadFile('pao-barber-'+today()+'.csv','text/csv','﻿'+lines.join('\r\n'));
+ if(how==='web')toast('ส่งออกไฟล์ CSV แล้ว เปิดด้วย Excel หรือ Google Sheets ได้');
+};
+
+/* ---- ยอดย้อนหลัง / แก้ไข / ลบ ---- */
+const retroDate=$('retroDate'),retroFields=$('retroFields');
+let editingDate=null;
+retroDate.max=yesterday();retroDate.value=retroDate.max;
+retroFields.innerHTML=items.map(x=>'<label class="retro-grid"><span>'+x[1]+' · '+money(x[2])+'</span><input type="number" min="0" step="1" inputmode="numeric" value="0" data-retro="'+x[0]+'" aria-label="'+x[1]+' จำนวนคน"></label>').join('');
+const retroSave=$('retroSave');
+function resetRetroEditor(){
+ editingDate=null;retroDate.disabled=false;retroDate.value=yesterday();
+ retroFields.querySelectorAll('[data-retro]').forEach(i=>i.value=0);
+ ['retroOtherAmount','retroOtherCount','retroTransfer','retroTips'].forEach(id=>$(id).value='');
+ retroSave.textContent='บันทึกยอดย้อนหลัง';$('retroEditBar').hidden=true;$('retroTitle').textContent='เพิ่มยอดย้อนหลัง';resetDelete();
+}
+$('history').addEventListener('click',e=>{
+ let b=e.target.closest('[data-edit-date]');if(!b)return;
+ let date=b.dataset.editDate,rec=data.history.find(x=>x.date===date);if(!rec)return;
+ editingDate=date;retroDate.value=date;retroDate.disabled=true;
+ retroFields.querySelectorAll('[data-retro]').forEach(i=>i.value=rec.counts?.[i.dataset.retro]||0);
+ $('retroOtherAmount').value=rec.counts?.__otherAmount||'';$('retroOtherCount').value=rec.counts?.__otherCount||'';
+ $('retroTransfer').value=rec.transfer||'';$('retroTips').value=rec.tips||'';
+ retroSave.textContent='บันทึกการแก้ไขยอด';$('retroEditBar').hidden=false;$('retroTitle').textContent='แก้ไขยอดวันที่ '+label(date);
+ $('retroStatus').textContent='';
+ $('retroPanel').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('retroCancel').onclick=()=>{resetRetroEditor();$('retroStatus').textContent='ยกเลิกการแก้ไขแล้ว'};
+const resetDelete=twoTap($('retroDelete'),()=>'กดอีกครั้งเพื่อลบวันนี้ออกจากประวัติ',{
+ check(){return !!editingDate},
+ run(){const d=editingDate;data.history=data.history.filter(x=>x.date!==d);save();resetRetroEditor();render();$('retroStatus').textContent='ลบยอดวันที่ '+label(d)+' แล้ว'}
+});
+retroSave.addEventListener('click',()=>{
+ const status=$('retroStatus');
+ try{
+  ensure();
+  const date=editingDate||retroDate.value;
+  if(!isDate(date)||date>=today()){status.textContent='กรุณาเลือกวันที่ผ่านมาแล้ว';return}
+  const counts={};
+  retroFields.querySelectorAll('[data-retro]').forEach(i=>counts[i.dataset.retro]=int(i.value));
+  counts.__otherAmount=num($('retroOtherAmount').value);counts.__otherCount=int($('retroOtherCount').value);
+  const totalCount=cnt(counts),total=sum(counts),transfer=Math.min(total,num($('retroTransfer').value)),tips=num($('retroTips').value);
+  if(!totalCount&&!counts.__otherAmount&&!tips){status.textContent=editingDate?'ถ้าต้องการลบวันนี้ ให้กดปุ่ม "ลบวันนี้"':'กรุณากรอกจำนวนลูกค้าหรือยอดเงินอย่างน้อยหนึ่งรายการ';return}
+  if(editingDate){
+   const rec=data.history.find(x=>x.date===editingDate);
+   if(!rec){status.textContent='ไม่พบรายการเดิม กรุณาเลือกแก้ไขอีกครั้ง';resetRetroEditor();return}
+   Object.assign(rec,{counts,count:totalCount,total,transfer,tips});
+   save();resetRetroEditor();render();status.textContent='บันทึกการแก้ไขยอดวันที่ '+label(date)+' แล้ว · '+totalCount+' คน · '+money(total);return;
+  }
+  const existing=data.history.find(x=>x.date===date);
+  if(existing){
+   existing.counts||={};
+   items.forEach(x=>existing.counts[x[0]]=(+existing.counts[x[0]]||0)+(+counts[x[0]]||0));
+   existing.counts.__otherAmount=(Number(existing.counts.__otherAmount)||0)+counts.__otherAmount;
+   existing.counts.__otherCount=(Number(existing.counts.__otherCount)||0)+counts.__otherCount;
+   existing.count=cnt(existing.counts);existing.total=sum(existing.counts);
+   existing.transfer=Math.min(existing.total,(Number(existing.transfer)||0)+transfer);existing.tips=(Number(existing.tips)||0)+tips;
+  }else data.history.push({date,counts,count:totalCount,total,transfer,tips});
+  save();resetRetroEditor();render();
+  status.textContent='บันทึกยอดย้อนหลังวันที่ '+label(date)+' แล้ว · '+totalCount+' คน · '+money(total)+(existing?' (รวมกับยอดเดิมของวันนั้น)':'');
+ }catch(error){status.textContent='บันทึกไม่สำเร็จ: '+(error&&error.message?error.message:'เกิดข้อผิดพลาด');console.error('Retro save failed',error)}
+});
+
+/* ---- รวมยอดตามช่วงวันที่ ---- */
+function rangeView(){
+ let a=$('from').value,b=$('to').value,range=$('range');
+ if(!a||!b||a>b){range.innerHTML='<small>เลือกช่วงวันที่เพื่อดูยอดรวม</small>';return}
+ let rows=allRows().filter(x=>x.date>=a&&x.date<=b).sort((x,y)=>x.date.localeCompare(y.date));
+ let c=rows.reduce((s,x)=>s+(Number(x.count)||0),0),v=rows.reduce((s,x)=>s+(Number(x.total)||0),0);
+ let tr=rows.reduce((s,x)=>s+(Number(x.transfer)||0),0),tips=rows.reduce((s,x)=>s+(Number(x.tips)||0),0);
+ let [ay,am,ad]=a.split('-').map(Number),[by,bm,bd]=b.split('-').map(Number);
+ let days=Math.max(1,Math.round((Date.UTC(by,bm-1,bd)-Date.UTC(ay,am-1,ad))/86400000)+1);
+ let worked=rows.filter(x=>Number(x.total)>0||Number(x.count)>0).length;
+ const line=(l,r)=>'<div class="rowline"><span>'+l+'</span><b>'+r+'</b></div>';
+ let html=line('ลูกค้ารวม',c+' คน')+line('ยอดเงินรวม',money(v))+line('ยอดหาร 2',money(v/2))+line('เงินสด / โอน',money(v-tr)+' / '+money(tr))+(tips?line('ทิปรวม (แยกจากยอดหาร 2)',money(tips)):'')+line('เฉลี่ยต่อวัน ('+days+' วันตามปฏิทิน)',money(v/days))+line('เฉลี่ยต่อวันที่มีลูกค้า ('+worked+' วัน)',money(worked?v/worked:0));
+ const svc=items.map(x=>[x[1],rows.reduce((s,r)=>s+(+r.counts?.[x[0]]||0),0),x[2]]).filter(x=>x[1]);
+ const oc=rows.reduce((s,r)=>s+(+r.counts?.__otherCount||0),0),oa=rows.reduce((s,r)=>s+(+r.counts?.__otherAmount||0),0);
+ if(svc.length||oa||oc){html+='<div class="subhead">แยกตามบริการ</div>'+svc.map(x=>line(x[0],x[1]+' คน · '+money(x[1]*x[2]))).join('')+(oa||oc?line('ไม่ระบุบริการ',oc+' คน · '+money(oa)):'')}
+ if(rows.length){const best=rows.reduce((m,r)=>Number(r.total)>Number(m.total)?r:m,rows[0]);html+=line('วันที่ยอดสูงสุด',weekday(best.date)+' '+label(best.date)+' · '+money(best.total))}
+ html+='<div class="subhead">รายวัน</div>'+rows.map(x=>'<div class="rowline"><span>'+esc(weekday(x.date))+' '+esc(label(x.date))+' · '+esc(x.count)+' คน'+(x.live?' (วันนี้)':'')+'<br><small>หาร 2: '+money(x.total/2)+'</small></span><b>'+money(x.total)+'</b></div>').join('');
+ range.innerHTML=html;
+}
+$('from').onchange=$('to').onchange=rangeView;
+document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>{ensure();let d=new Date(),s=new Date();if(b.dataset.days==='month')s=new Date(d.getFullYear(),d.getMonth(),1);else s.setDate(d.getDate()-(+b.dataset.days-1));$('from').value=ymd(s);$('to').value=ymd(d);rangeView()});
+{let d=new Date();$('from').value=ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-6));$('to').value=today();}
+render();
+
+/* ตรวจวันใหม่เมื่อกลับเข้าแอป และทุก 30 วินาที */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&data.date!==today())render()});
+addEventListener('focus',()=>{if(data.date!==today())render()});
+addEventListener('pageshow',()=>{if(data.date!==today())render()});
+setInterval(()=>{if(data.date!==today())render()},30000);
 let installPrompt=null;
 const installButton=document.getElementById('installApp');
 const installStatus=document.getElementById('installStatus');
@@ -71,5 +389,5 @@ installButton.addEventListener('click',async()=>{
   if(!supportsWebInstall&&!installPrompt)installButton.hidden=true;
  }
 });
-if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker'in navigator&&!window.PaoNative&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
