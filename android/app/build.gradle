@@ -11,11 +11,11 @@ android {
     compileSdk 35
     defaultConfig {
         // New standalone install; keep V3 installed and its local data untouched.
-        applicationId 'com.paobarber.app.offline'
+        applicationId 'com.paobarber.app.pao2026'
         minSdk 23
         targetSdk 35
-        versionCode = (System.getenv('PAO_VERSION_CODE') ?: '3').toInteger()
-        versionName '1.0.4'
+        versionCode = (System.getenv('PAO_VERSION_CODE') ?: '1').toInteger()
+        versionName '1.0.0'
     }
 
     signingConfigs {
