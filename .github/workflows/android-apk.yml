@@ -1,4 +1,5 @@
 name: Build PAO BARBER APK
+# Trigger a fresh signed build after keystore secret update
 on:
   push:
     branches: [ pao-barber-improvements-2026 ]
