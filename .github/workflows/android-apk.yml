@@ -49,7 +49,15 @@ jobs:
           PAO_RELEASE_KEY_ALIAS: paobarber
           PAO_RELEASE_KEY_PASSWORD: ${{ secrets.PAO_RELEASE_STORE_PASSWORD }}
         run: |
-          PW=$(printf '%s' "$PAO_RELEASE_STORE_PASSWORD" | tr 'A-Z' 'a-z' | tr -cd 'a-z-')
+          RAW=$(printf '%s' "$PAO_RELEASE_STORE_PASSWORD" | tr 'A-Z' 'a-z')
+          echo "Password shape: $(printf '%s' "$RAW" | sed 's/[a-z]/x/g')"
+          # Try the typed text, the cleaned text, and any xxxx-xxxx-xxxx-xxxx-xxxx inside it.
+          PW=""
+          for cand in "$RAW" "$(printf '%s' "$RAW" | tr -cd 'a-z-')" $(printf '%s' "$RAW" | tr -cd 'a-z-' | grep -oE '[a-z]{4}(-[a-z]{4}){4}'); do
+            if keytool -list -keystore "$PAO_RELEASE_KEYSTORE" -storetype PKCS12 -storepass "$cand" >/dev/null 2>&1; then PW="$cand"; break; fi
+          done
+          test -n "$PW" || { echo "PAO_RELEASE_STORE_PASSWORD does not open the keystore: type it again exactly"; exit 1; }
+          echo "Keystore password accepted"
           export PAO_RELEASE_STORE_PASSWORD="$PW" PAO_RELEASE_KEY_PASSWORD="$PW"
           gradle -p android :app:assembleRelease
           cp android/app/build/outputs/apk/release/app-release.apk "PAO-BARBER-${GITHUB_SHA::7}.apk"
