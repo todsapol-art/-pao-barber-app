@@ -59,7 +59,7 @@ finishButton.addEventListener('click',()=>{
 });
 document.getElementById('undoFinish').onclick=()=>{const raw=localStorage.getItem(key+'_finish_undo'),after=localStorage.getItem(key+'_finish_undo_after');if(!raw||!after){alert('ไม่มีรายการจบวันที่สามารถย้อนกลับได้');return}if(!confirm('ย้อนกลับการจบวันล่าสุดหรือไม่?'))return;try{const previous=JSON.parse(raw),expected=JSON.parse(after);if(!previous||!previous.date||!previous.counts||JSON.stringify(data)!==JSON.stringify(expected)){alert('มีข้อมูลใหม่หรือมีการแก้ประวัติหลังจบวัน จึงไม่สามารถย้อนอัตโนมัติได้ เพื่อป้องกันข้อมูลสูญหาย');return}localStorage.setItem(key,JSON.stringify(previous));data=previous;localStorage.removeItem(key+'_finish_undo');localStorage.removeItem(key+'_finish_undo_after');render();alert('ย้อนการจบวันแล้ว')}catch(e){alert('ไม่สามารถย้อนการจบวันได้')}}
 function validateBackup(d){
- const validDate=s=>{if(typeof s!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(s))return false;const [y,m,day]=s.split('-').map(Number);const dt=new Date(Date.UTC(y,m-1,day));return dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===day};
+ const validDate=s=>{if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const [y,m,day]=s.split('-').map(Number);const dt=new Date(Date.UTC(y,m-1,day));return dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===day};
  const validAmount=v=>v===undefined||(typeof v==='number'&&Number.isFinite(v)&&v>=0);
  const validCount=v=>v===undefined||(Number.isInteger(v)&&v>=0);
  const validCounts=o=>{if(!o||typeof o!=='object'||Array.isArray(o))return false;for(const [k,v] of Object.entries(o)){if(k==='__otherCount'||items.some(x=>x[0]===k)){if(!validCount(v))return false}else if(!validAmount(v))return false}return true};
