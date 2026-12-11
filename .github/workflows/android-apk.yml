@@ -55,10 +55,36 @@ jobs:
           if web != android:
               raise SystemExit("Web and Android app logic differ beyond PWA service-worker registration")
           PY
-      - name: Build debug APK
-        # Rebuild after explicit WebView DOM binding fix
+      - name: Prepare release signing key
+        env:
+          PAO_RELEASE_KEYSTORE_BASE64: ${{ secrets.PAO_RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$PAO_RELEASE_KEYSTORE_BASE64"
+          echo "$PAO_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/pao-barber-release.jks"
+          test -s "$RUNNER_TEMP/pao-barber-release.jks"
+      - name: Build signed release APK
+        env:
+          PAO_RELEASE_KEYSTORE: ${{ runner.temp }}/pao-barber-release.jks
+          PAO_RELEASE_STORE_PASSWORD: ${{ secrets.PAO_RELEASE_STORE_PASSWORD }}
+          PAO_RELEASE_KEY_ALIAS: ${{ secrets.PAO_RELEASE_KEY_ALIAS }}
+          PAO_RELEASE_KEY_PASSWORD: ${{ secrets.PAO_RELEASE_KEY_PASSWORD }}
+          PAO_VERSION_CODE: 2
+        run: |
+          test -n "$PAO_RELEASE_STORE_PASSWORD"
+          test -n "$PAO_RELEASE_KEY_ALIAS"
+          test -n "$PAO_RELEASE_KEY_PASSWORD"
+          keytool -list -keystore "$PAO_RELEASE_KEYSTORE" -storepass "$PAO_RELEASE_STORE_PASSWORD" -alias "$PAO_RELEASE_KEY_ALIAS" >/dev/null
+          gradle -p android :app:assembleRelease
+      - name: Upload signed release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PAO-BARBER-signed-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Build debug APK for emulator smoke test
         run: gradle -p android :app:assembleDebug
-      - name: Upload APK (do not block delivery on emulator availability)
+      - name: Upload debug APK for emulator test
         uses: actions/upload-artifact@v4
         with:
           name: PAO-BARBER-debug-apk
