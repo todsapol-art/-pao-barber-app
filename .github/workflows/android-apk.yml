@@ -56,6 +56,7 @@ jobs:
               raise SystemExit("Web and Android app logic differ beyond PWA service-worker registration")
           PY
       - name: Build debug APK
+        # Rebuild after explicit WebView DOM binding fix
         run: gradle -p android :app:assembleDebug
       - name: Upload APK (do not block delivery on emulator availability)
         uses: actions/upload-artifact@v4
