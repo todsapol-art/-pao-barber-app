@@ -25,12 +25,14 @@ import java.nio.charset.StandardCharsets;
 public class MainActivity extends Activity {
     private WebView web;
     private String pendingBackupJson;
+    private String pendingCsv;
     private static final int CREATE_BACKUP = 4101;
     private static final int OPEN_BACKUP = 4102;
+    private static final int CREATE_CSV = 4103;
     private static final String APP_URL = "https://appassets.androidplatform.net/assets/index.html";
 
     private boolean isTrustedPageLoaded() {
-        return web != null && APP_URL.equals(web.getUrl()) && web.getProgress() >= 100;
+        return web != null && APP_URL.equals(web.getUrl());
     }
 
     private final class BackupBridge {
@@ -49,6 +51,24 @@ public class MainActivity extends Activity {
                 intent.setType("application/json");
                 intent.putExtra(Intent.EXTRA_TITLE, "pao-barber-backup.json");
                 startActivityForResult(intent, CREATE_BACKUP);
+            });
+        }
+
+        @JavascriptInterface
+        public void saveCsv(String csv) {
+            if (!isTrustedPageLoaded()) return;
+            if (csv == null || csv.getBytes(StandardCharsets.UTF_8).length > 5_000_000) {
+                notifyPage("window.nativeCsvError && window.nativeCsvError('ไฟล์ CSV ใหญ่เกินกำหนด');");
+                return;
+            }
+            pendingCsv = csv;
+            runOnUiThread(() -> {
+                if (!isTrustedPageLoaded()) { pendingCsv = null; return; }
+                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("text/csv");
+                intent.putExtra(Intent.EXTRA_TITLE, "pao-barber-history.csv");
+                startActivityForResult(intent, CREATE_CSV);
             });
         }
 
@@ -128,6 +148,7 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (resultCode != RESULT_OK || data == null || data.getData() == null) {
             pendingBackupJson = null;
+            pendingCsv = null;
             return;
         }
         Uri uri = data.getData();
@@ -141,6 +162,17 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 pendingBackupJson = null;
                 notifyPage("window.nativeBackupError && window.nativeBackupError('บันทึกไฟล์ไม่สำเร็จ');");
+            }
+        } else if (requestCode == CREATE_CSV) {
+            try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                if (out == null || pendingCsv == null) throw new IllegalStateException("Cannot open CSV destination");
+                out.write(("\uFEFF" + pendingCsv).getBytes(StandardCharsets.UTF_8));
+                out.flush();
+                pendingCsv = null;
+                notifyPage("window.nativeCsvSaved && window.nativeCsvSaved();");
+            } catch (Exception e) {
+                pendingCsv = null;
+                notifyPage("window.nativeCsvError && window.nativeCsvError('ส่งออก CSV ไม่สำเร็จ');");
             }
         } else if (requestCode == OPEN_BACKUP) {
             try (InputStream in = getContentResolver().openInputStream(uri);
