@@ -80,3 +80,30 @@ jobs:
       - name: Remove temporary signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/pao-release.jks"
+
+  install-test:
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PAO-BARBER-Android-signed-release-APK
+          path: apk
+
+      - name: Install and launch signed APK in Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            adb install apk/app-release.apk
+            adb shell am force-stop com.paobarber.app.pao2026
+            adb shell monkey -p com.paobarber.app.pao2026 1
+            sleep 5
+            adb shell pidof com.paobarber.app.pao2026
+            adb shell dumpsys activity activities | grep -q 'com.paobarber.app.pao2026/.MainActivity'
