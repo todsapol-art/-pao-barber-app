@@ -16,14 +16,19 @@ const items=[['cut','ตัดผม',400],['cut_shave','ตัดผม + โ�
 const key='pao_barber_counter_v1',today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let data;try{data=JSON.parse(localStorage.getItem(key))||{date:today(),counts:{},history:[],log:[]}}catch(e){data={date:today(),counts:{},history:[],log:[]}}
 data.counts||={};data.history||=[];data.log||=[];data.otherAmount=Number(data.otherAmount)||0;data.otherCount=Number(data.otherCount)||0;data.cashAmount=Number(data.cashAmount)||0;data.transferAmount=Number(data.transferAmount)||0;data.tipsAmount=Number(data.tipsAmount)||0;
-// Imported historical records transcribed from the user's screenshots.
-// Only initialize when this app has no saved data; never overwrite an existing database.
+// Imported daily totals from the user's screenshots.
+// Service-level breakdown was not provided for past dates, so keep those amounts
+// under the unclassified total instead of inventing service counts.
+// Seed only a genuinely new installation; never overwrite an existing database.
 if(!localStorage.getItem(key)){
+ data.date='2026-12-11';
+ data.counts={cut:1};
  data.history=[
-  {date:'2026-12-04',counts:{cut:6,cut_shave:3,cut_beard:4,beard_trim:0,beard_shave:0,shave_head:0,__otherAmount:0,__otherCount:0},count:13,total:6300},
-  {date:'2026-12-05',counts:{cut:4,cut_shave:0,cut_beard:1,beard_trim:1,beard_shave:1,shave_head:0,__otherAmount:0,__otherCount:0},count:7,total:2800},
-  {date:'2026-12-06',counts:{cut:8,cut_shave:1,cut_beard:2,beard_trim:3,beard_shave:0,shave_head:0,__otherAmount:0,__otherCount:0},count:14,total:5950},
-  {date:'2026-12-09',counts:{cut:3,cut_shave:1,cut_beard:2,beard_trim:0,beard_shave:0,shave_head:0,__otherAmount:0,__otherCount:0},count:6,total:2900}
+  {date:'2026-12-04',counts:{__otherAmount:6300,__otherCount:13},count:13,total:6300},
+  {date:'2026-12-05',counts:{__otherAmount:2800,__otherCount:7},count:7,total:2800},
+  {date:'2026-12-06',counts:{__otherAmount:5950,__otherCount:14},count:14,total:5950},
+  {date:'2026-12-09',counts:{__otherAmount:2900,__otherCount:6},count:6,total:2900},
+  {date:'2026-12-10',counts:{__otherAmount:5900,__otherCount:14},count:14,total:5900}
  ];
  save();
 }
