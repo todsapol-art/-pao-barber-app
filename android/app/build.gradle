@@ -11,7 +11,7 @@ android {
     compileSdk 35
     defaultConfig {
         // Separate package ID: install alongside the existing app without replacing it.
-        applicationId 'com.paobarber.app.offline.v3'
+        applicationId 'com.paobarber.app.offline'
         minSdk 23
         targetSdk 35
         versionCode = (System.getenv('PAO_VERSION_CODE') ?: '1').toInteger()
