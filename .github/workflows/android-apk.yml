@@ -34,27 +34,20 @@ jobs:
           gradle-version: '8.7'
       - name: Check signing secrets (APK must always use the same key)
         env:
-          A: ${{ secrets.PAO_RELEASE_KEYSTORE_BASE64 }}
           B: ${{ secrets.PAO_RELEASE_STORE_PASSWORD }}
           C: ${{ secrets.PAO_RELEASE_KEY_ALIAS }}
           D: ${{ secrets.PAO_RELEASE_KEY_PASSWORD }}
         run: |
-          for v in A B C D; do test -n "${!v}" || { echo "Missing a PAO_RELEASE_* secret: add all four in Settings > Secrets and variables > Actions"; exit 1; }; done
+          for v in B C D; do test -n "${!v}" || { echo "Missing a PAO_RELEASE_* password secret in Settings > Secrets and variables > Actions"; exit 1; }; done
       - name: Build signed APK (same key every time, installs over earlier v2 builds)
         env:
-          PAO_RELEASE_KEYSTORE_BASE64: ${{ secrets.PAO_RELEASE_KEYSTORE_BASE64 }}
+          # The keystore file in the repo is encrypted; its passwords live only in GitHub Secrets.
+          PAO_RELEASE_KEYSTORE: ${{ github.workspace }}/android/keystore/pao-barber-release.jks
           PAO_RELEASE_STORE_PASSWORD: ${{ secrets.PAO_RELEASE_STORE_PASSWORD }}
           PAO_RELEASE_KEY_ALIAS: ${{ secrets.PAO_RELEASE_KEY_ALIAS }}
           PAO_RELEASE_KEY_PASSWORD: ${{ secrets.PAO_RELEASE_KEY_PASSWORD }}
         run: |
-          umask 077
-          # Phones often add spaces or line breaks when pasting: remove them before decoding.
-          KEY=$(printf '%s' "$PAO_RELEASE_KEYSTORE_BASE64" | tr -d ' \r\n\t')
-          echo "Keystore text length: ${#KEY} characters (expected 3540)"
-          printf '%s' "$KEY" | base64 --decode > "$RUNNER_TEMP/pao-release.jks" || { echo "PAO_RELEASE_KEYSTORE_BASE64 is incomplete or changed: paste it again in full"; exit 1; }
-          export PAO_RELEASE_KEYSTORE="$RUNNER_TEMP/pao-release.jks"
           gradle -p android :app:assembleRelease
-          rm -f "$RUNNER_TEMP/pao-release.jks"
           cp android/app/build/outputs/apk/release/app-release.apk "PAO-BARBER-${GITHUB_SHA::7}.apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "PAO-BARBER-${GITHUB_SHA::7}.apk" | grep -i 'SHA-256'
       - name: Upload APK artifact

@@ -3,7 +3,8 @@ plugins { id 'com.android.application' }
 /*
  * Signing: every build MUST use the same key, otherwise a new APK cannot be
  * installed over the old one (and uninstalling erases the app's data).
- * The key lives only in GitHub Secrets (PAO_RELEASE_*), never in this repo.
+ * The keystore file (android/keystore/) is encrypted; its passwords live only
+ * in GitHub Secrets (PAO_RELEASE_*), never in this repo.
  */
 def envStore = System.getenv('PAO_RELEASE_KEYSTORE')
 def useEnv = [envStore, System.getenv('PAO_RELEASE_STORE_PASSWORD'), System.getenv('PAO_RELEASE_KEY_ALIAS'), System.getenv('PAO_RELEASE_KEY_PASSWORD')].every { it != null && !it.isBlank() }
