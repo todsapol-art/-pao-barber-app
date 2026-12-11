@@ -17,7 +17,8 @@ const key='pao_barber_counter_v1',today=()=>{let d=new Date();return d.getFullYe
 let data;try{data=JSON.parse(localStorage.getItem(key))||{date:today(),counts:{},history:[],log:[]}}catch(e){data={date:today(),counts:{},history:[],log:[]}}
 data.counts||={};data.history||=[];data.log||=[];data.otherAmount=Number(data.otherAmount)||0;data.otherCount=Number(data.otherCount)||0;data.cashAmount=Number(data.cashAmount)||0;data.transferAmount=Number(data.transferAmount)||0;data.tipsAmount=Number(data.tipsAmount)||0;
 // Imported daily totals from the user's screenshots.
-// Past service-level breakdown was not provided, so do not invent service counts.
+// Service-level breakdown was not provided for past dates, so keep those amounts
+// under the unclassified total instead of inventing service counts.
 // Seed only a genuinely new installation; never overwrite an existing database.
 if(!localStorage.getItem(key)){
  data.date='2026-12-11';
