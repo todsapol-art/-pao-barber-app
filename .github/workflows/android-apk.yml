@@ -48,7 +48,10 @@ jobs:
           PAO_RELEASE_KEY_PASSWORD: ${{ secrets.PAO_RELEASE_KEY_PASSWORD }}
         run: |
           umask 077
-          printf '%s' "$PAO_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/pao-release.jks"
+          # Phones often add spaces or line breaks when pasting: remove them before decoding.
+          KEY=$(printf '%s' "$PAO_RELEASE_KEYSTORE_BASE64" | tr -d ' \r\n\t')
+          echo "Keystore text length: ${#KEY} characters (expected 3540)"
+          printf '%s' "$KEY" | base64 --decode > "$RUNNER_TEMP/pao-release.jks" || { echo "PAO_RELEASE_KEYSTORE_BASE64 is incomplete or changed: paste it again in full"; exit 1; }
           export PAO_RELEASE_KEYSTORE="$RUNNER_TEMP/pao-release.jks"
           gradle -p android :app:assembleRelease
           rm -f "$RUNNER_TEMP/pao-release.jks"
