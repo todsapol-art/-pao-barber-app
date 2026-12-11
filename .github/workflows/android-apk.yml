@@ -35,17 +35,17 @@ jobs:
       - name: Check signing secrets (APK must always use the same key)
         env:
           B: ${{ secrets.PAO_RELEASE_STORE_PASSWORD }}
-          C: ${{ secrets.PAO_RELEASE_KEY_ALIAS }}
-          D: ${{ secrets.PAO_RELEASE_KEY_PASSWORD }}
         run: |
-          for v in B C D; do test -n "${!v}" || { echo "Missing a PAO_RELEASE_* password secret in Settings > Secrets and variables > Actions"; exit 1; }; done
+          test -n "$B" || { echo "Missing PAO_RELEASE_STORE_PASSWORD in Settings > Secrets and variables > Actions"; exit 1; }
+          echo "Password length: ${#B} characters (expected 24)"
       - name: Build signed APK (same key every time, installs over earlier v2 builds)
         env:
           # The keystore file in the repo is encrypted; its passwords live only in GitHub Secrets.
           PAO_RELEASE_KEYSTORE: ${{ github.workspace }}/android/keystore/pao-barber-release.jks
           PAO_RELEASE_STORE_PASSWORD: ${{ secrets.PAO_RELEASE_STORE_PASSWORD }}
-          PAO_RELEASE_KEY_ALIAS: ${{ secrets.PAO_RELEASE_KEY_ALIAS }}
-          PAO_RELEASE_KEY_PASSWORD: ${{ secrets.PAO_RELEASE_KEY_PASSWORD }}
+          # One password protects both the store and the key; the alias is not secret.
+          PAO_RELEASE_KEY_ALIAS: paobarber
+          PAO_RELEASE_KEY_PASSWORD: ${{ secrets.PAO_RELEASE_STORE_PASSWORD }}
         run: |
           gradle -p android :app:assembleRelease
           cp android/app/build/outputs/apk/release/app-release.apk "PAO-BARBER-${GITHUB_SHA::7}.apk"
