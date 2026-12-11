@@ -10,12 +10,12 @@ android {
     namespace 'com.paobarber.app'
     compileSdk 35
     defaultConfig {
-        // Separate package ID: install alongside the existing app without replacing it.
+        // New standalone install; keep V3 installed and its local data untouched.
         applicationId 'com.paobarber.app.offline'
         minSdk 23
         targetSdk 35
-        versionCode = (System.getenv('PAO_VERSION_CODE') ?: '1').toInteger()
-        versionName '1.0.3-imported-data'
+        versionCode = (System.getenv('PAO_VERSION_CODE') ?: '3').toInteger()
+        versionName '1.0.4'
     }
 
     signingConfigs {
