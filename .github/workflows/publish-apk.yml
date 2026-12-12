@@ -1,0 +1,23 @@
+name: Publish APK direct download
+on:
+  push:
+    branches: [ pao-barber-improvements-2026 ]
+    paths: [ '.github/workflows/publish-apk.yml' ]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PAO-BARBER-Android-signed-release-APK
+          run-id: 48999765789
+          github-token: ${{ github.token }}
+      - name: Attach APK to a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv app-release.apk PAO-BARBER-36.apk
+          gh release create apk-36 PAO-BARBER-36.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "PAO BARBER 36" --notes "ปุ่มโอนสีฟ้า เก็บสถิติอย่างเดียว"
