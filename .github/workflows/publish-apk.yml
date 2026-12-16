@@ -13,11 +13,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: PAO-BARBER-Android-signed-release-APK
-          run-id: 49789543521
+          run-id: 49798559706
           github-token: ${{ github.token }}
       - name: Attach APK to a release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mv app-release.apk PAO-BARBER-customer-count.apk
-          gh release create apk-customer-count PAO-BARBER-customer-count.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "PAO BARBER นับลูกค้าอัตโนมัติ" --notes "กดบริการแล้วจำนวนลูกค้าขึ้นเอง"
+          mv app-release.apk PAO-BARBER-customer-count-2.apk
+          gh release create apk-customer-count-2 PAO-BARBER-customer-count-2.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "PAO BARBER นับลูกค้าอัตโนมัติ" --notes "กดบริการแล้วจำนวนลูกค้าขึ้นเอง"
