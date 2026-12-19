@@ -13,11 +13,25 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: PAO-BARBER-Android-signed-release-APK
-          run-id: 49798559706
+          run-id: 50494382022
           github-token: ${{ github.token }}
+      - name: Check it can update the app already installed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir old
+          gh release download apk-customer-count-2 --repo "$GITHUB_REPOSITORY" -p '*.apk' -D old
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          new=$("$BT/apksigner" verify --print-certs app-release.apk | grep 'SHA-256 digest' | head -1)
+          prev=$("$BT/apksigner" verify --print-certs old/*.apk | grep 'SHA-256 digest' | head -1)
+          echo "new: $new"
+          echo "prev: $prev"
+          test -n "$new"
+          test "$new" = "$prev"
       - name: Attach APK to a release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mv app-release.apk PAO-BARBER-customer-count-2.apk
-          gh release create apk-customer-count-2 PAO-BARBER-customer-count-2.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "PAO BARBER นับลูกค้าอัตโนมัติ" --notes "กดบริการแล้วจำนวนลูกค้าขึ้นเอง"
+          mv app-release.apk PAO-BARBER-customer-count-3.apk
+          gh release create apk-customer-count-3 PAO-BARBER-customer-count-3.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "PAO BARBER ฟอร์มยอด 3 ช่อง (ยอด/จำนวนคน/หมายเหตุ)" --notes "ช่องเพิ่มยอดแบบไม่ระบุบริการ: ยอด, จำนวนคน, หมายเหตุ"
