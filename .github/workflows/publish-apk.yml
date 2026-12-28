@@ -13,7 +13,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: PAO-BARBER-Android-signed-release-APK
-          run-id: 52137869426
+          run-id: 52307960690
           github-token: ${{ github.token }}
       - name: Check it can update the app already installed
         env:
@@ -33,5 +33,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mv app-release.apk PAO-BARBER-history-note.apk
-          gh release create apk-history-note PAO-BARBER-history-note.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "PAO BARBER แสดงหมายเหตุในประวัติ" --notes "ประวัติยอดแสดงหมายเหตุของวันนั้น"
+          mv app-release.apk PAO-BARBER-count-fix.apk
+          gh release create apk-count-fix PAO-BARBER-count-fix.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "PAO BARBER แก้จำนวนคนตอนแก้ไขประวัติ" --notes "เพิ่มช่องจำนวนลูกค้าในฟอร์มย้อนหลัง และนับจากบริการให้เอง"
